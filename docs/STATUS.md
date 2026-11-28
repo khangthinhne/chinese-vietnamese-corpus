@@ -3,9 +3,11 @@
 Đọc file này đầu mỗi phiên làm việc mới. Chi tiết nằm trong các báo cáo ở `reports/`.
 
 ## Nhánh và commit
-- Nhánh hiện tại: `fix/clean-full`, trùng `origin/main` ở `51b5f99`. `dad0237` (đợt 2026-11-28 + bảng 1-0) đã push lên
-  `main`; sau đó các thành viên commit bảng duyệt 1-0 (`55cb021`, `73b8af1`, `bd4cff6`, `51b5f99`).
-- Xử lý kết quả duyệt 1-0 (2026-11-29, báo cáo `reports/review_1_0_20261129.md`): chưa commit. Trước đó:
+- **Quy ước commit (người dùng, 2026-11-29):** được commit KHÔNG cần chờ duyệt; vẫn KHÔNG push nếu người dùng không yêu
+  cầu. Commit gần nhất xem `git log`.
+- Nhánh hiện tại: `fix/clean-full`. `origin/main` ở `63e46d0` (xử lý duyệt 1-0, đã push theo yêu cầu). Sau đó chưa
+  push: `0e3b06c`, `955de4a`, `2de9568` (han-tho đợt 1-3) và commit kiểm tra xuất file nộp (2026-11-29).
+- Trước đó:
   - `a00a0ae`: chạy bertalign trên `data/`, có 3 co-author (Minh Quan, Tien Dat, Yen Nhi);
   - `95c0800`: aligner bertalign, eval theo `eval/gold/`, config han-nghia;
   - `5d49ba6`: người dùng commit dữ liệu sau khi chạy lại pipeline;
@@ -48,7 +50,7 @@
   - raw OCR chỉ được nối thêm, không sửa;
   - không commit `.env`, `third_party/`, từ điển Lab;
   - không chạy hai mô hình GPU cùng lúc;
-  - mỗi commit đều phải được người dùng duyệt; không push.
+  - commit không cần duyệt (người dùng cho phép 2026-11-29); không push nếu không được yêu cầu.
 
 ## Kết quả mới nhất (dữ liệu thật, `reports/audit_CPO_*.json`)
 Cả 3 work đạt cổng 1–3 (`scripts/audit_segmentation.py`):
@@ -59,7 +61,29 @@ Cả 3 work đạt cổng 1–3 (`scripts/audit_segmentation.py`):
 | CPO_19 | 0,874 | 3519 | |
 | CPO_20 | 0,865 | 2058 | |
 
-## Task vừa xong: han-tho đợt 3 (2026-11-29, báo cáo `reports/han_tho_20261129.md` mục 9)
+## Tên gói nộp và file dóng hàng (người dùng chốt quy ước 2026-11-29; tên do Claude chọn, CHỜ người dùng sửa nếu sai)
+- Mã đề tài = mã tác phẩm. File dóng hàng: `<W>_parallel.tsv` và `<W>_parallel.xlsx` (mặc định của `export --pair
+  han-viet`). Thư mục gói: `<W>_<TenTacPham>` (không dấu, PascalCase, theo trang bìa / tên nguồn); ghi ở
+  `configs/<W>.json` -> `common.package_dir` (và `common.work_title`).
+
+| Mã | Thư mục gói | Nguồn tên |
+|---|---|---|
+| CPO_17 | `CPO_17_ChinhPhuNgam` | người dùng cho (không có trong repo) |
+| CPO_18 | `CPO_18_TacPhamChuHanCuaNguoiVietNamTruocTheKyX` | trang bìa: Trần Nghĩa, "Sưu tầm và khảo luận tác phẩm chữ Hán của người Việt Nam trước thế kỷ X" (bỏ phần "Sưu tầm và khảo luận") |
+| CPO_19 | `CPO_19_NgoThiNhamToanTap3` | tên nguồn `NgoThiNhamToanTap3_LamGiang.pdf`, "Ngô Thì Nhậm Toàn Tập - Tập III" |
+| CPO_20 | `CPO_20_TongTapVanHocVietNamTap8` | tên nguồn "Tong Tap Van Hoc Viet Nam 08"; phương án khác theo nội dung: `ThoVanPhanHuyIch` |
+
+`BAO_CAO.md` của gói chưa có (script đóng gói chưa viết); script sẽ lấy tên từ `common.package_dir`.
+
+## Task vừa xong: kiểm tra trước khi xuất file nộp (2026-11-29, báo cáo `reports/export_check_20261129.md`)
+- Quy tắc hàng của `export --pair han-viet` đã sửa: mỗi hàng là đoạn Hán nhỏ nhất chứa trọn mọi bead của cả ba cặp
+  (`src/alignment/rows.py`); trước đây mỗi câu Hán một hàng và câu Việt của bead nhiều câu Hán bị chép lặp.
+- Chạy thử trên bản sao: CPO_18 1081 hàng, CPO_19 3041, CPO_20 1544; không câu Việt nào ở 2 hàng; không hàng ô Hán
+  trống; TSV = XLSX. Số liệu theo thành viên trong báo cáo.
+- Bảng tự kiểm tra `reports/self_check/<W>_self_check.xlsx` (100 hàng/work, 25 hàng mỗi thành viên, seed 20261129).
+- `data/<W>/07_export` thật chưa xuất lại.
+
+## Task trước: han-tho đợt 3 (2026-11-29, báo cáo `reports/han_tho_20261129.md` mục 9)
 - Chú thích không số không cắt khối thơ: CPO_20.193 thơ 3 -> 13 dòng; quét cả 3 work chỉ bài này đổi.
 - CPO_18: xoá 5 dòng công thức OCR tr.360 (corrections), override `notes` (tiêu đề/lời giới thiệu bài IX khỏi lớp thơ),
   action mới `verse_lines` (tách lời dẫn khỏi câu thơ Hán .014, .015): 8 cặp thơ đều đúng 1-1.
@@ -143,6 +167,7 @@ Bộ chuẩn: `eval/gold/` (xem `eval/gold/README.md`).
   là 50 trang đầu, nơi lớp nghĩa sạch nhất, nên số liệu có thể tốt hơn thực tế.
 
 ## Báo cáo chính (`reports/`)
+- `export_check_20261129.md`: quy tắc hàng file nộp, chạy thử xuất, thống kê theo thành viên, bảng tự kiểm tra.
 - `han_tho_20261129.md`: bộ dóng han-tho (aligner `tho`, chấm theo cột "Dịch thơ", so với `length`).
 - `review_1_0_20261129.md`: xử lý duyệt tay câu Hán 1-0 (nguyên nhân, sửa, trước/sau, còn tồn).
 - `han_nghia_1_0_20261128.xlsx`: bảng câu Hán 1-0 gửi thành viên duyệt (bản đã điền ở `assignment_submission/`).
@@ -156,10 +181,11 @@ Bộ chuẩn: `eval/gold/` (xem `eval/gold/README.md`).
 - `blocked_actions.md`: các thao tác từng bị chặn.
 
 ## Đang chờ người dùng quyết
-1. **Script đóng gói:** viết theo `docs/guideline_summary.md` (cấu trúc `<MA_DE_TAI>_<W>/01_nguon … 04_dong_hang`,
-   `BAO_CAO.md`). Cần mã đề tài `<MA_DE_TAI>`.
-2. **Xuất file nộp 4 cột:** han-tho xong cho cả 3 work, xử lý dòng lẻ đã có; chạy `export --pair han-viet` khi chốt
-   (đặt `--name` theo mã tác phẩm).
+1. **Script đóng gói:** viết theo `docs/guideline_summary.md`; mã đề tài = mã tác phẩm, thư mục gói theo
+   `common.package_dir` (bảng tên ở trên, chờ người dùng xác nhận 4 tên).
+2. **Xuất file nộp 4 cột:** quy tắc hàng đã sửa và chạy thử; chạy `python -m src.pipeline --config configs/<W>.json
+   --steps export` (ra `<W>_parallel.tsv/.xlsx`) khi chốt. Chờ kết quả bảng tự kiểm tra của thành viên.
+   CPO_20: 14 bài văn xuôi không có lớp âm (.047–.053, .067, .124–.126, .133, .154, .155) chưa đối chiếu ảnh.
 3. **Lớp nghĩa/thơ còn tồn** (báo cáo `batch_20261128.md` mục 4.4):
    - dòng âm trong nghĩa ở CPO_19.050, .162 và CPO_20.134;
    - tiểu sử tác giả trong nghĩa;

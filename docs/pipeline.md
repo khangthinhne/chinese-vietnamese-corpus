@@ -262,7 +262,9 @@ python scripts/eval_han_nghia.py --work-id CPO_18,CPO_19,CPO_20 --run a=<root>/{
   1-0.
 - chỉ xét dòng KỀ (i±1) khi dò đảo câu (dòng cách 2 từng gộp nhầm 3-3 ở CPO_19 .128, .139).
 
-Xuất file nộp 4 cột (`export --pair han-viet`): mỗi câu Hán một hàng; bead 0-1 không tạo hàng. Dòng dịch lẻ phân loại
+Xuất file nộp 4 cột (`export --pair han-viet`, mặc định `<W>_parallel.tsv/.xlsx`): mỗi hàng là đoạn câu Hán liên tiếp
+nhỏ nhất chứa trọn mọi bead của cả ba cặp (`src/alignment/rows.py`), nên một câu Việt chỉ ở một hàng; bead 0-1 không
+tạo hàng. Dòng dịch lẻ phân loại
 bằng `src/alignment/orphans.py`: rác (`note`, `biography`, `name`, `nghia_leak`) bị bỏ, câu dịch thật gộp vào bead có Hán
 gần nhất trong cùng tài liệu; nhật ký ở `07_export/<name>_orphans.tsv` và sheet REVIEW.
 ```powershell

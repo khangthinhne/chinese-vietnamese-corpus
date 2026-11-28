@@ -36,6 +36,7 @@ from src.common.sentences import (atomic_write_text, export_dir, find_alignment_
                                   parse_pair)
 from src.alignment.align import COLUMN_NAMES
 from src.alignment.orphans import JUNK_KINDS, meter, resolve_orphans
+from src.alignment.rows import VIET_LAYERS, build_rows
 from src.alignment.serialization import read_alignments
 
 log = logging.getLogger("export")
@@ -184,33 +185,34 @@ def run(args) -> Path | None:
     return tsv
 
 
-VIET_LAYERS = ("am", "nghia", "tho")
-
-
 def _consolidated_rows(layout: DataLayout, args) -> tuple[list[tuple], list[list], dict]:
+    """Hàng = đoạn Hán nhỏ nhất chứa trọn mọi bead của cả ba cặp (src/alignment/rows.py). Trả (rows 4 cột, review,
+    thống kê; thống kê có "_orphans" và "_rows" (ExportRow) cho báo cáo/tự kiểm tra)."""
     han = load_sentences(layout, "han")
     if not han:
         raise ValueError("Không có câu Hán để xuất workbook tổng hợp")
-    index = {s.id: i for i, s in enumerate(han)}
     exclude = set(args.exclude_flag or [])
-    translations: dict[str, dict[str, list[str]]] = {layer: {} for layer in VIET_LAYERS}
     review: list[list] = []
     skipped = Counter()
     orphan_log: list[dict] = []
+    beads_by_layer: dict[str, list[dict] | None] = {}
+    layer_docs: dict[str, set[str]] = {}
     for layer in VIET_LAYERS:
         pair = f"han-{layer}"
-        path = find_alignment_file(layout, pair)
-        if not path.exists():
-            log.warning("Không có %s; cột '%s' để trống", path.name, COLUMN_NAMES.get(layer, layer))
-            skipped[f"{layer}:missing_alignment"] += 1
-            continue
-        # dòng dịch lẻ 0-1: rác bỏ (ghi REVIEW), câu dịch thật gộp vào bead kề trong cùng tài liệu (src/alignment/orphans.py)
         by_doc: dict[str, list[str]] = {}
         try:
             for s in load_sentences(layout, layer):
                 by_doc.setdefault(s.document_id, []).append(s.text)
         except FileNotFoundError:
             pass
+        layer_docs[layer] = set(by_doc)
+        path = find_alignment_file(layout, pair)
+        if not path.exists():
+            log.warning("Không có %s; cột '%s' để trống", path.name, COLUMN_NAMES.get(layer, layer))
+            skipped[f"{layer}:missing_alignment"] += 1
+            beads_by_layer[layer] = None
+            continue
+        # dòng dịch lẻ 0-1: rác bỏ (ghi REVIEW), câu dịch thật gộp vào bead kề trong cùng tài liệu (src/alignment/orphans.py)
         beads, olog = resolve_orphans(list(read_alignments(path)), layer,
                                       {d: meter(t) for d, t in by_doc.items()})
         for e in olog:
@@ -218,6 +220,7 @@ def _consolidated_rows(layout: DataLayout, args) -> tuple[list[tuple], list[list
             orphan_log.append({"layer": layer, **e})
             review.append([None, pair, e["id"], e["document_id"], "0-1", 0.0, e["kind"], "", "", "",
                            f"orphan:{e['action']}" + (f":{e['into']}" if e["into"] else "")])
+        kept = []
         for bead in beads:
             status = "included"
             if "unaligned" in bead["flags"]:
@@ -228,27 +231,24 @@ def _consolidated_rows(layout: DataLayout, args) -> tuple[list[tuple], list[list
                 status = f"skipped:flag:{sorted(exclude & set(bead['flags']))[0]}"
             if status != "included":
                 skipped[status] += 1
-            first = index.get(bead["src_ids"][0]) if bead["src_ids"] else None
+            bead = {**bead, "skipped": status.startswith("skipped:") and status != "skipped:unaligned",
+                    "_status": status}
+            kept.append(bead)
+        beads_by_layer[layer] = kept
+    export_rows = build_rows(han, beads_by_layer, layer_docs, sanitize=sanitize)
+    row_of = {sid: k for k, r in enumerate(export_rows) for sid in r.han_ids}
+    for layer in VIET_LAYERS:
+        for bead in beads_by_layer[layer] or []:
+            first = row_of.get(bead["src_ids"][0]) if bead["src_ids"] else None
             review.append([
-                first + 2 if first is not None else None, pair, bead["id"],
+                first + 2 if first is not None else None, f"han-{layer}", bead["id"],
                 bead.get("document_id", ""), bead["kind"], bead["score"],
                 ",".join(bead["flags"]), ",".join(bead["src_ids"]),
                 ",".join(bead["tgt_ids"]),
                 "; ".join(f"{k}={','.join(map(str, v))}" for k, v in bead["pages"].items()),
-                status])
-            if status != "included":
-                continue
-            text = sanitize(bead["tgt_text"])
-            for sid in bead["src_ids"]:
-                values = translations[layer].setdefault(sid, [])
-                if text and text not in values:
-                    values.append(text)
-    rows = []
-    for sentence in han:
-        rows.append((sanitize(sentence.text),
-                     *[" ".join(translations[layer].get(sentence.id, [])) or None
-                       for layer in VIET_LAYERS]))
-    return rows, review, {**dict(skipped), "_orphans": orphan_log}
+                bead["_status"]])
+    rows = [(r.han, *[r.cells[layer] for layer in VIET_LAYERS]) for r in export_rows]
+    return rows, review, {**dict(skipped), "_orphans": orphan_log, "_rows": export_rows}
 
 
 def write_consolidated(path: Path, rows: list[tuple],  review: list[list]) -> None:
@@ -356,7 +356,7 @@ def orphans_tsv(orphans: list[dict]) -> str:
 def run_consolidated(args) -> Path:
     layout = DataLayout(Path(args.data_root), args.work_id)
     out_dir = export_dir(layout)
-    name = args.name or f"{args.work_id}_han-viet_parallel"
+    name = args.name or f"{args.work_id}_parallel"         # file nộp: <W>_parallel.tsv / .xlsx
     xlsx = out_dir / f"{name}.xlsx"
     inputs = [find_cleaned_file(layout, "han")]
     for layer in VIET_LAYERS:
@@ -367,6 +367,7 @@ def run_consolidated(args) -> Path:
                      f"{xlsx.name} đã tồn tại; dùng --force để ghi đè")
     rows, review, skipped = _consolidated_rows(layout, args)
     orphans = skipped.pop("_orphans", [])
+    export_rows = skipped.pop("_rows", [])
     atomic_write_text(out_dir / f"{name}_orphans.tsv", orphans_tsv(orphans))
     warn_empty_columns(rows)
     # print(f"[TESTTTTTTTTTT] Writing consolidated XLSX to {xlsx}")
@@ -380,6 +381,8 @@ def run_consolidated(args) -> Path:
         "missing_translations": {
             layer: sum(1 for row in rows if row[1 + VIET_LAYERS.index(layer)] is None)
             for layer in VIET_LAYERS},
+        "han_sentences": sum(len(r.han_ids) for r in export_rows),
+        "multi_han_rows": sum(len(r.han_ids) > 1 for r in export_rows),
         "skipped": skipped, "orphans_dropped": sum(o["kind"] in JUNK_KINDS for o in orphans),
         "orphans_merged": sum(o["action"].startswith("merged") for o in orphans), "review_required": True})
     log.info("Đã xuất %d dòng Hán -> %s", len(rows), xlsx)
