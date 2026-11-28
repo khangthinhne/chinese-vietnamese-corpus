@@ -59,7 +59,17 @@ Cả 3 work đạt cổng 1–3 (`scripts/audit_segmentation.py`):
 | CPO_19 | 0,874 | 3519 | |
 | CPO_20 | 0,865 | 2058 | |
 
-## Task vừa xong: bộ dóng han-tho (2026-11-29, báo cáo `reports/han_tho_20261129.md`)
+## Task vừa xong: han-tho đợt 3 (2026-11-29, báo cáo `reports/han_tho_20261129.md` mục 9)
+- Chú thích không số không cắt khối thơ: CPO_20.193 thơ 3 -> 13 dòng; quét cả 3 work chỉ bài này đổi.
+- CPO_18: xoá 5 dòng công thức OCR tr.360 (corrections), override `notes` (tiêu đề/lời giới thiệu bài IX khỏi lớp thơ),
+  action mới `verse_lines` (tách lời dẫn khỏi câu thơ Hán .014, .015): 8 cặp thơ đều đúng 1-1.
+- Aligner `tho`: trần dòng mỗi bead theo bài (CPO_20.164 thơ lẻ 20 -> 10; CPO_20 58 -> 42); đảo câu chỉ xét dòng kề
+  (CPO_19 .128, .139 trả về 1-1 sau khi xem ảnh); 8 bead `reordered` còn lại.
+- Xuất 4 cột: dòng dịch lẻ 0-1 bỏ nếu là rác (55 dòng, liệt kê trong báo cáo) hoặc gộp vào bead kề
+  (`src/alignment/orphans.py`); không còn hàng ô Hán trống. Chưa xuất lại `07_export` thật.
+- Gold không đổi: han-tho strict 0,957, han-nghia 0,918; 3 cổng audit đạt; 546 test qua.
+
+## Task trước: bộ dóng han-tho (2026-11-29, báo cáo `reports/han_tho_20261129.md`)
 - Aligner `tho` (`src/alignment/tho.py`): số dòng bằng nhau thì 1-1 theo vị trí (cờ `positional`, cầu nối âm từng cặp,
   dòng bị người dịch đảo câu gộp thành bead k-k cờ `reordered`), khác số dòng thì bertalign bge-m3 + cầu nối âm,
   bead tối đa 4 dòng mỗi phía.
@@ -148,7 +158,8 @@ Bộ chuẩn: `eval/gold/` (xem `eval/gold/README.md`).
 ## Đang chờ người dùng quyết
 1. **Script đóng gói:** viết theo `docs/guideline_summary.md` (cấu trúc `<MA_DE_TAI>_<W>/01_nguon … 04_dong_hang`,
    `BAO_CAO.md`). Cần mã đề tài `<MA_DE_TAI>`.
-2. **Xuất file nộp 4 cột:** han-tho đã xong cho cả 3 work, có thể chạy `export --pair han-viet`.
+2. **Xuất file nộp 4 cột:** han-tho xong cho cả 3 work, xử lý dòng lẻ đã có; chạy `export --pair han-viet` khi chốt
+   (đặt `--name` theo mã tác phẩm).
 3. **Lớp nghĩa/thơ còn tồn** (báo cáo `batch_20261128.md` mục 4.4):
    - dòng âm trong nghĩa ở CPO_19.050, .162 và CPO_20.134;
    - tiểu sử tác giả trong nghĩa;
@@ -158,9 +169,9 @@ Bộ chuẩn: `eval/gold/` (xem `eval/gold/README.md`).
    thường; điểm cắt CPO_19 tr.79/tr.348; 24 lỗi dóng của aligner (câu cuối bài, tên nhân vật đầu mục dịch CPO_18,
    văn xuôi CPO_20 tr.97-112); ghi chú viết tay CPO_18 tr.501 (nên sửa tay OCR).
 5. **Lớp thơ còn tồn** (`reports/han_tho_20261129.md` mục 4, 6, 7; luật segmentation đang đóng băng):
-   - CPO_20.193: luật chú thích không số cắt 10 dòng thơ ("Tú phu: người trung thần," bị coi là mục chú thích);
-   - CPO_18.014: lớp thơ có 5 dòng rác công thức toán OCR tr.360 (nên sửa tay OCR) và tiêu đề/lời giới thiệu bài IX;
-   - dịch nghĩa, chú thích, tên người lọt vào lớp thơ CPO_20 (.058, .087, .153, .164, .108, .132).
+   - dịch nghĩa, chú thích, tên người lọt vào lớp thơ CPO_20 (.058, .087, .153, .164, .108, .132): bị bỏ khi xuất
+     (`orphans.py`) nhưng vẫn nằm trong lớp thơ; câu nghĩa CPO_19.161 tr.348 bị cắt sang thơ (cột nghĩa thiếu câu đó);
+   - CPO_20.164 còn 10 dòng thơ lẻ (gộp vào bead kề khi xuất).
 6. **Sửa tay OCR tiếp:** các trang khác trong `reports/review_ocr_CPO_*.xlsx` có thể nhập vào `corrections.tsv`.
 7. **Dữ liệu tạm của Claude:**
    - `E:\claude_scratch\hn_20261127\`: bản sao han-nghia + cache embedding, khoảng 360 MB;

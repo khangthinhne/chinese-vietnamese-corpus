@@ -40,6 +40,7 @@ from src.cleaning.model import (
     RawLine,
     has_flag,
 )
+from src.segmentation.overrides import VERSE_LINE_FLAG
 from src.common import deps
 from src.common.corpus import (
     DataLayout,
@@ -272,7 +273,9 @@ def make_sentences(work_id: str, layer: str, lines: list[RawLine],
         # Kế thừa các flag từ các dòng thành phần (ví dụ: uncertain, review)
         for ln in owning_lines:
             for f in ln.flags:
-                if f.startswith("uncertain") and "uncertain" not in flags:
+                if f == VERSE_LINE_FLAG and f not in flags:
+                    flags.append(f)                  # câu thơ Hán (override verse_lines): aligner tho dùng
+                elif f.startswith("uncertain") and "uncertain" not in flags:
                     flags.append("uncertain")
                 elif f.startswith("review") and f not in flags:
                     flags.append(f)
@@ -306,8 +309,32 @@ def make_sentences(work_id: str, layer: str, lines: list[RawLine],
             runs.append((start, k))
             start = k
 
+    def emit_punct(lo: int, hi: int) -> None:
+        text, owner = build_stream(lines[lo:hi], layer)
+        spans = split_han(text) if layer == "han" else split_vi(text, cfg)
+        for a, b in spans:
+            idxs = sorted({lo + o for o in owner[a:b] if o >= 0})
+            if idxs:
+                emit(text[a:b], idxs)
+
     for start, end in runs:
         group = lines[start:end]
+        if layer == "han" and any(VERSE_LINE_FLAG in ln.flags for ln in group):
+            # override `verse_lines`: lời dẫn tách theo dấu câu, mỗi dòng thơ là một câu
+            if decisions is not None:
+                decisions[_document_id(group[0].id)] = "mixed"
+            k = start
+            while k < end:
+                if VERSE_LINE_FLAG in lines[k].flags:
+                    emit(lines[k].text, [k])
+                    k += 1
+                    continue
+                j = k
+                while j < end and VERSE_LINE_FLAG not in lines[j].flags:
+                    j += 1
+                emit_punct(k, j)
+                k = j
+            continue
         if split_mode == "auto":
             mode = (forced_modes or {}).get(_document_id(group[0].id)) or (
                 choose_han_split(group) if layer == "han" else choose_am_split(group))

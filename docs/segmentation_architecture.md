@@ -156,6 +156,9 @@ Bật trong config (hoặc `--ocr-streams han_vie`); mặc định tắt, chế 
    - `am_detection` (mặc định tắt; CPO_20 bật): phần am MỞ NGẦM mà không khớp cách đọc Hán–Việt của chữ Hán
      (`src/segmentation/am_detect.py`, `min_match` 0,35) chuyển sang nghia; phần sau tiêu đề PHIÊN ÂM tường minh
      giữ nguyên. Review `am_reassigned_to_nghia`.
+   - `document_overrides` action `verse_lines` (`verse_prefix`, tuỳ chọn `count`): bài có lời dẫn văn xuôi rồi bài thơ
+     không chấm câu cuối dòng; các dòng Hán từ `verse_prefix` có cờ `verse_line`, bước tách câu tách riêng từng dòng
+     đó (lời dẫn vẫn theo dấu câu), câu giữ cờ; aligner `tho` dóng phần thơ theo vị trí (CPO_18 .014, .015).
    - `document_overrides`: ghi đè theo TRANG BẮT ĐẦU của tài liệu, bắt buộc có `reason`
      (`src/segmentation/overrides.py`): `exclude` (ra khỏi lớp dóng) / `notes` (vùng chú thích), tuỳ chọn
      `layers`, `implicit_am_only`, `han_prefix`. Mỗi dòng bị gỡ có review `override_excluded`/`override_note`;
@@ -173,6 +176,10 @@ Bật trong config (hoặc `--ocr-streams han_vie`); mặc định tắt, chế 
    - `verse_tho_split` (mặc định tắt): bài thơ không có lớp tho mà nghia >= 1,6 x số dòng thân am và phần đuôi là câu
      thơ ngắn (<= 12 âm tiết) -> phần đuôi sang tho. Review `nghia_tail_split_to_tho`. Điểm cắt lùi tối đa 2 dòng khi
      dòng ngay trước có số âm tiết thuộc khuôn của phần thơ (một dòng OCR nghĩa chứa hai câu dịch, CPO_20 tr.42).
+   - Chú thích không số KHÔNG cắt khối thơ (`layers.in_verse_block`, 2026-11-29): dòng "Thuật ngữ: ..." chỉ là mục chú
+     thích khi lớp đang mở chưa ở trong khối thơ (>= 2 dòng gần nhất <= 12 âm tiết và dòng này trùng số âm tiết một
+     trong 4 dòng gần nhất) hoặc lớp đã đủ số dòng Hán của bài. CPO_20.193 tr.753 "Tú phu: người trung thần," từng cắt
+     10/13 dòng thơ. Review `unnumbered_note_in_verse_kept`.
    - `note_entry_ends` (mặc định []; CPO_20 dùng ["am", "nghia", "tho"]): mục chú thích cuối trang kết thúc lớp tới
      hết trang. Nhận "1. Thuật ngữ: ...", "(65) Thuật ngữ: ...", và mục KHÔNG số "Thuật ngữ: ..." khi thuật ngữ dài
      2-6 từ và đã xuất hiện trong lớp âm trước đó của tài liệu. Review `unnumbered_note_entry`.

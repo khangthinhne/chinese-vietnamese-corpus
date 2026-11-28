@@ -255,8 +255,16 @@ python scripts/eval_han_nghia.py --work-id CPO_18,CPO_19,CPO_20 --run a=<root>/{
   `low_score` khi dòng thơ ở vị trí i±1/i±2 trùng âm hơn dòng cùng vị trí >= `shift_margin` (0,05). `align.py` không áp
   ngưỡng `--low-score` chung cho bead `positional`.
 - dòng nghi lệch (người dịch đảo câu): `merge_reordered` = 1 (mặc định) gộp dòng đó và dòng thơ lân cận trùng âm nhất
-  thành bead k-k (thường 2-2), cờ `positional` + `reordered`; = 0 giữ 1-1 + `low_score`.
-- khác số dòng: bertalign (mọi tuỳ chọn của nó; mặc định bead tối đa 4 dòng mỗi phía).
+  kề thành bead 2-2, cờ `positional` + `reordered`; = 0 giữ 1-1 + `low_score`.
+- khác số dòng: bertalign (mọi tuỳ chọn của nó; mặc định bead tối đa 4 dòng mỗi phía). Bài có dòng thơ / câu Hán >
+  `wide_ratio` (2): trần = max(4, ceil(tỉ lệ) + 2), tổng = max(8, trần + 1) (bài phú, CPO_20.164 trần 6).
+- bài có câu Hán cờ `verse_line` (override `verse_lines`) mà số câu thơ Hán = số dòng thơ: thơ 1-1 theo vị trí, lời dẫn
+  1-0.
+- chỉ xét dòng KỀ (i±1) khi dò đảo câu (dòng cách 2 từng gộp nhầm 3-3 ở CPO_19 .128, .139).
+
+Xuất file nộp 4 cột (`export --pair han-viet`): mỗi câu Hán một hàng; bead 0-1 không tạo hàng. Dòng dịch lẻ phân loại
+bằng `src/alignment/orphans.py`: rác (`note`, `biography`, `name`, `nghia_leak`) bị bỏ, câu dịch thật gộp vào bead có Hán
+gần nhất trong cùng tài liệu; nhật ký ở `07_export/<name>_orphans.tsv` và sheet REVIEW.
 ```powershell
 python -m src.alignment.align --pair han-tho --work-id CPO_20 --method tho --opt model=bge-m3 --opt bridge_weight=3 --force
 python scripts/eval_han_nghia.py --pair han-tho --work-id CPO_19,CPO_20 --run cur=data/{work}/06_alignment/han-tho.xml --gold

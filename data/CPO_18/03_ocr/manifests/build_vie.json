@@ -3,7 +3,7 @@
   "work_id": "CPO_18",
   "layer": "vie",
   "engine": "qwen",
-  "built_at": "2026-11-28T17:20:28+00:00",
+  "built_at": "2026-11-28T19:28:29+00:00",
   "xml": "03_ocr/ocr_raw/vie.xml",
   "text_dir": "03_ocr/ocr_raw_text/vie",
   "totals": {
@@ -11,13 +11,13 @@
     "pages_with_run": 311,
     "pages_with_lines": 305,
     "n_src": 3889,
-    "n_kept": 3153,
-    "n_dropped": 736,
+    "n_kept": 3148,
+    "n_dropped": 741,
     "cjk_removed": 18158,
-    "n_rejected": 16,
+    "n_rejected": 21,
     "n_merged_units": 0,
     "n_corrections_applied": 8,
-    "n_corrections_deleted": 12,
+    "n_corrections_deleted": 17,
     "n_corrections_skipped": 0
   },
   "filter": {
@@ -79,6 +79,46 @@
         "date": "2026-11-28",
         "status": "deleted",
         "old": "Thị, N, Bọ, Mạ, Bát, Bọ, Mạ, Ché, Bọ, Nại (1 chữ không được)."
+      },
+      {
+        "row": 22,
+        "line_id": "vie.P0360.S009",
+        "editor": "Claude (đối chiếu dữ liệu OCR, trang thơ không có công thức)",
+        "date": "2026-11-29",
+        "status": "deleted",
+        "old": "m∈(0,1) 2≤n≤9 n∈N 0≤a≤1"
+      },
+      {
+        "row": 23,
+        "line_id": "vie.P0360.S010",
+        "editor": "Claude (đối chiếu dữ liệu OCR, trang thơ không có công thức)",
+        "date": "2026-11-29",
+        "status": "deleted",
+        "old": "n=1 a=0/2 a=1/2 a=1"
+      },
+      {
+        "row": 24,
+        "line_id": "vie.P0360.S011",
+        "editor": "Claude (đối chiếu dữ liệu OCR, trang thơ không có công thức)",
+        "date": "2026-11-29",
+        "status": "deleted",
+        "old": "n=2 a=0/4 a=1/4 a=2/4 a=3/4 a=4/4"
+      },
+      {
+        "row": 25,
+        "line_id": "vie.P0360.S012",
+        "editor": "Claude (đối chiếu dữ liệu OCR, trang thơ không có công thức)",
+        "date": "2026-11-29",
+        "status": "deleted",
+        "old": "n=3 a=0/8 a=1/8 a=2/8 a=3/8 a=4/8 a=5/8 a=6/8 a=7/8 a=8/8"
+      },
+      {
+        "row": 26,
+        "line_id": "vie.P0360.S013",
+        "editor": "Claude (đối chiếu dữ liệu OCR, trang thơ không có công thức)",
+        "date": "2026-11-29",
+        "status": "deleted",
+        "old": "n=4 a=0/16 a=1/16 a=2/16 a=3/16 a=4/16 a=5/16 a=6/16 a=7/16 a=8/16 a=9/16 a=10/16 a=11/16 a=12/16 a=13/16 a=14/16 a=15/16 a=16/16"
       },
       {
         "row": 6,
@@ -2276,13 +2316,39 @@
       "key": "e85386cff389c91dc3ea3887b809f48c926a80e84c3ef241940972297b49e182",
       "raw": "03_ocr/raw/qwen/0360.json",
       "n_src": 16,
-      "n_kept": 13,
-      "n_dropped": 3,
+      "n_kept": 8,
+      "n_dropped": 8,
       "cjk_removed": 87,
-      "n_rejected": 0,
+      "n_rejected": 5,
       "n_src_non_han": 10,
-      "n_dropped_non_han": 1,
-      "rejected": [],
+      "n_dropped_non_han": 2,
+      "rejected": [
+        {
+          "src_line": 9,
+          "reason": "correction_delete",
+          "text": "m∈(0,1) 2≤n≤9 n∈N 0≤a≤1"
+        },
+        {
+          "src_line": 10,
+          "reason": "correction_delete",
+          "text": "n=1 a=0/2 a=1/2 a=1"
+        },
+        {
+          "src_line": 11,
+          "reason": "correction_delete",
+          "text": "n=2 a=0/4 a=1/4 a=2/4 a=3/4 a=4/4"
+        },
+        {
+          "src_line": 12,
+          "reason": "correction_delete",
+          "text": "n=3 a=0/8 a=1/8 a=2/8 a=3/8 a=4/8 a=5/8 a=6/8 a=7/8 a=8/8"
+        },
+        {
+          "src_line": 13,
+          "reason": "correction_delete",
+          "text": "n=4 a=0/16 a=1/16 a=2/16 a=3/16 a=4/16 a=5/16 a=6/16 a=7/16 a=8/16 a=9/16 a=10/16 a=11/16 a=12/16 a=13/16 a=14/16 a=15/16 a=16/16"
+        }
+      ],
       "merged": []
     },
     {

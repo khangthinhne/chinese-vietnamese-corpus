@@ -35,6 +35,7 @@ from src.common.sentences import (atomic_write_text, export_dir, find_alignment_
                                   find_cleaned_file, load_sentences, parse_args_by_pair,
                                   parse_pair)
 from src.alignment.align import COLUMN_NAMES
+from src.alignment.orphans import JUNK_KINDS, meter, resolve_orphans
 from src.alignment.serialization import read_alignments
 
 log = logging.getLogger("export")
@@ -195,6 +196,7 @@ def _consolidated_rows(layout: DataLayout, args) -> tuple[list[tuple], list[list
     translations: dict[str, dict[str, list[str]]] = {layer: {} for layer in VIET_LAYERS}
     review: list[list] = []
     skipped = Counter()
+    orphan_log: list[dict] = []
     for layer in VIET_LAYERS:
         pair = f"han-{layer}"
         path = find_alignment_file(layout, pair)
@@ -202,7 +204,21 @@ def _consolidated_rows(layout: DataLayout, args) -> tuple[list[tuple], list[list
             log.warning("Không có %s; cột '%s' để trống", path.name, COLUMN_NAMES.get(layer, layer))
             skipped[f"{layer}:missing_alignment"] += 1
             continue
-        for bead in read_alignments(path):
+        # dòng dịch lẻ 0-1: rác bỏ (ghi REVIEW), câu dịch thật gộp vào bead kề trong cùng tài liệu (src/alignment/orphans.py)
+        by_doc: dict[str, list[str]] = {}
+        try:
+            for s in load_sentences(layout, layer):
+                by_doc.setdefault(s.document_id, []).append(s.text)
+        except FileNotFoundError:
+            pass
+        beads, olog = resolve_orphans(list(read_alignments(path)), layer,
+                                      {d: meter(t) for d, t in by_doc.items()})
+        for e in olog:
+            skipped[f"{layer}:orphan:{e['action']}:{e['kind']}"] += 1
+            orphan_log.append({"layer": layer, **e})
+            review.append([None, pair, e["id"], e["document_id"], "0-1", 0.0, e["kind"], "", "", "",
+                           f"orphan:{e['action']}" + (f":{e['into']}" if e["into"] else "")])
+        for bead in beads:
             status = "included"
             if "unaligned" in bead["flags"]:
                 status = "skipped:unaligned"
@@ -232,7 +248,7 @@ def _consolidated_rows(layout: DataLayout, args) -> tuple[list[tuple], list[list
         rows.append((sanitize(sentence.text),
                      *[" ".join(translations[layer].get(sentence.id, [])) or None
                        for layer in VIET_LAYERS]))
-    return rows, review, dict(skipped)
+    return rows, review, {**dict(skipped), "_orphans": orphan_log}
 
 
 def write_consolidated(path: Path, rows: list[tuple],  review: list[list]) -> None:
@@ -329,6 +345,14 @@ def warn_empty_columns(rows: list[tuple]) -> dict[str, int]:
     return counts
 
 
+def orphans_tsv(orphans: list[dict]) -> str:
+    """Nhật ký dòng dịch lẻ 0-1 (bỏ / gộp) cạnh file nộp: <name>_orphans.tsv."""
+    cols = ("layer", "document_id", "id", "kind", "action", "into", "text")
+    lines = ["\t".join(("layer", "document_id", "alignment_id", "kind", "action", "into", "text"))]
+    lines += ["\t".join(sanitize(str(o.get(c, ""))) for c in cols) for o in orphans]
+    return "\n".join(lines) + "\n"
+
+
 def run_consolidated(args) -> Path:
     layout = DataLayout(Path(args.data_root), args.work_id)
     out_dir = export_dir(layout)
@@ -342,6 +366,8 @@ def run_consolidated(args) -> Path:
     deps.check_fresh(layout, "export:han-viet", inputs, [xlsx], args.force,
                      f"{xlsx.name} đã tồn tại; dùng --force để ghi đè")
     rows, review, skipped = _consolidated_rows(layout, args)
+    orphans = skipped.pop("_orphans", [])
+    atomic_write_text(out_dir / f"{name}_orphans.tsv", orphans_tsv(orphans))
     warn_empty_columns(rows)
     # print(f"[TESTTTTTTTTTT] Writing consolidated XLSX to {xlsx}")
     write_consolidated(xlsx, rows, review)
@@ -354,7 +380,8 @@ def run_consolidated(args) -> Path:
         "missing_translations": {
             layer: sum(1 for row in rows if row[1 + VIET_LAYERS.index(layer)] is None)
             for layer in VIET_LAYERS},
-        "skipped": skipped, "review_required": True})
+        "skipped": skipped, "orphans_dropped": sum(o["kind"] in JUNK_KINDS for o in orphans),
+        "orphans_merged": sum(o["action"].startswith("merged") for o in orphans), "review_required": True})
     log.info("Đã xuất %d dòng Hán -> %s", len(rows), xlsx)
     return xlsx
 

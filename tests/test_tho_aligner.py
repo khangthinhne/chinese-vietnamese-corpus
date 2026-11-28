@@ -55,12 +55,14 @@ def test_swapped_lines_merged_into_2_2():
     assert not any("low_score" in b.flags for b in beads)
 
 
-def test_overlapping_shift_spans_join():
+def test_distance_two_similarity_not_merged():
+    # CPO_19.128 tr.294, .139 tr.312: trùng âm ngẫu nhiên ở dòng cách 2 vị trí, ảnh cho thấy không đảo câu
     han = [sent("han", k, t) for k, t in enumerate(HAN)]
-    rotated = [THO[1], THO[2], THO[0], THO[3]]                      # 3 câu đầu xoay vòng
-    tho = [sent("tho", k, t) for k, t in enumerate(rotated)]
+    far = [THO[2], THO[1], THO[0], THO[3]]                          # câu 1 và 3 đổi chỗ (cách 2 dòng)
+    tho = [sent("tho", k, t) for k, t in enumerate(far)]
     beads = aligner_with_bridge(han, AM, tho).align("han", "tho", han, tho)
-    assert [(b.src, b.tgt) for b in beads] == [((0, 1, 2), (0, 1, 2)), ((3,), (3,))]
+    assert [(b.src, b.tgt) for b in beads] == [((k,), (k,)) for k in range(4)]
+    assert not any("reordered" in b.flags or "low_score" in b.flags for b in beads)
 
 
 def test_unequal_counts_use_bertalign(monkeypatch):

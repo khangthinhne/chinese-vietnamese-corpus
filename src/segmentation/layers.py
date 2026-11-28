@@ -19,6 +19,7 @@ from src.cleaning.metadata import classify_leading_block
 from src.cleaning.model import MetadataConfig, RawLine
 from src.segmentation.documents import review_row
 from src.segmentation.model import Document, DocumentLayers, LayerLine, OcrLine
+from src.segmentation.overrides import VERSE_LINE_FLAG
 from src.segmentation.patterns import (
     DEFAULT_HEADING_PREFIX,
     Matcher,
@@ -70,6 +71,29 @@ def unnumbered_note_term(text: str, seen_folded: str) -> str | None:
         return None
     folded = fold_latin(term)
     return term if folded and f" {folded} " in f" {seen_folded} " else None
+
+
+VERSE_MAX_SYLLABLES = 12                         # dòng thơ dịch <= 12 âm tiết
+VERSE_RECENT_LINES = 4                           # khuôn thơ = số âm tiết của tối đa 4 dòng gần nhất của lớp
+VERSE_MIN_RECENT = 2
+
+
+def syllable_count(text: str) -> int:
+    return len(re.findall(r"[^\W\d_]+", text))
+
+
+def in_verse_block(text: str, recent: list[int], n_layer: int | None = None, n_han: int | None = None) -> bool:
+    """Dòng nằm trong khối thơ đang chạy: lớp đã có >= 2 dòng gần nhất đều <= 12 âm tiết, số âm tiết của dòng này
+    trùng một trong các dòng đó, và (khi biết) lớp chưa đủ số dòng Hán của bài (`n_layer` < `n_han`: bản dịch chưa hết
+    bài; đủ rồi thì dòng "Thuật ngữ: ..." sau đó là chú thích, vd CPO_20.114 "Lạp Đinh: Tên núi thuộc Nghệ An,").
+    Dùng để chặn luật chú thích không số cắt câu thơ dạng "Tú phu: người trung thần," (CPO_20.193 tr.753, thuật ngữ
+    "Tú Phu" có trong lớp âm)."""
+    if n_layer is not None and n_han is not None and n_layer >= n_han:
+        return False
+    tail = recent[-VERSE_RECENT_LINES:]
+    if len(tail) < VERSE_MIN_RECENT or any(n > VERSE_MAX_SYLLABLES for n in tail[-VERSE_MIN_RECENT:]):
+        return False
+    return syllable_count(text) in set(tail)
 
 
 # Tiêu đề khối ghi chú kết thúc lớp nghia, so khớp mờ theo lỗi OCR thường gặp: KHẢO DỊ / KHÁO DỊ / KHAO DI /
@@ -414,6 +438,7 @@ def assign_document_unified(work_id: str, doc: Document, layer_cfg: dict, meta_c
     implicit_am: list[OcrLine] = []              # dòng am gán trong lúc đó (bộ nhận diện chỉ xét/chuyển các dòng này)
     last_layer: str | None = current             # lớp nội dung gần nhất (để thoát khỏi đoạn chú thích)
     seen_folded = ""                             # văn bản lớp am đã gán (fold_latin), để nhận chú thích không số
+    recent_syllables: dict[str, list[int]] = {}  # số âm tiết các dòng nội dung gần nhất của từng lớp (khuôn thơ)
     attribution = {n: compile_patterns(layer_cfg[n].get("attribution_patterns"),
                                        f"segmentation.layers.{n}.attribution_patterns", False)
                    for n in notes_after_attribution if n in layer_cfg}
@@ -511,7 +536,13 @@ def assign_document_unified(work_id: str, doc: Document, layer_cfg: dict, meta_c
             notes_page = ln.page
         if current in note_entry_ends and (keep_line is None or keep_line(current, ln)):
             term = None if NOTE_ENTRY_RE.match(ln.text) else unnumbered_note_term(ln.text, seen_folded)
-            if term is not None or NOTE_ENTRY_RE.match(ln.text):
+            n_han = sum(1 for x in grouped.get("han", []) if keep_line is None or keep_line("han", x))
+            if term is not None and in_verse_block(ln.text, recent_syllables.get(current, []),
+                                                   body_lines.get(current, 0), n_han):
+                review.append(review_row(work_id, doc.id, current, "unnumbered_note_in_verse_kept",
+                                         [ln.page], ln.text, [ln.source_id]))
+                term = None                      # câu thơ dạng "Thuật ngữ: ..." trong khối thơ: không phải chú thích
+            elif term is not None or NOTE_ENTRY_RE.match(ln.text):
                 if term is not None:
                     review.append(review_row(work_id, doc.id, current, "unnumbered_note_entry",
                                              [ln.page], ln.text, [ln.source_id]))
@@ -533,6 +564,9 @@ def assign_document_unified(work_id: str, doc: Document, layer_cfg: dict, meta_c
         if (any(c.islower() for c in ln.text) and (keep_line is None or keep_line(target, ln))
                 and not (is_header and is_header(ln))):
             body_lines[target] = body_lines.get(target, 0) + 1
+            recent = recent_syllables.setdefault(target, [])
+            recent.append(syllable_count(ln.text))
+            del recent[:-VERSE_RECENT_LINES]
         if (target in attribution and body_lines.get(target, 0) > 0
                 and matches(attribution[target], ln.text)):
             current = None                       # sau dòng nguồn: chú thích, không gán lớp
@@ -598,6 +632,12 @@ def assign_document_unified(work_id: str, doc: Document, layer_cfg: dict, meta_c
         from src.segmentation.overrides import apply_overrides
         review.extend(apply_overrides(work_id, doc.id, grouped, implicit_am, list(overrides)))
         whole_excluded = not grouped        # cả tài liệu bị gỡ: không báo thiếu lớp
+    verse_ids: set[str] = set()
+    if overrides and grouped.get("han"):
+        from src.segmentation.overrides import verse_line_ids
+        han_sorted = sorted(grouped["han"], key=lambda x: (x.page, x.index))
+        verse_ids, verse_review = verse_line_ids(work_id, doc.id, han_sorted, list(overrides))
+        review.extend(verse_review)
 
     for n in names:
         optional = bool(layer_cfg[n].get("optional")) or whole_excluded
@@ -617,7 +657,8 @@ def assign_document_unified(work_id: str, doc: Document, layer_cfg: dict, meta_c
                 id=f"{doc.id}.P{ln.page:04d}.{prefix}{seq:03d}", document_id=doc.id,
                 layer=layer, page=ln.page, text=ln.text, bbox=ln.bbox,
                 confidence=ln.confidence, writing_system=ln.writing_system,
-                source_ids=[ln.source_id]))
+                source_ids=[ln.source_id],
+                flags=[VERSE_LINE_FLAG] if layer == "han" and ln.source_id in verse_ids else []))
         lines_by_layer[layer] = rows
 
     metadata_rows: list[dict] = []
