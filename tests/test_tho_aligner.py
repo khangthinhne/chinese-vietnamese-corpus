@@ -40,9 +40,27 @@ def test_positional_flags_swapped_lines():
     han = [sent("han", k, t) for k, t in enumerate(HAN)]
     swapped = [THO[1], THO[0], THO[2], THO[3]]                      # người dịch đảo hai câu đầu
     tho = [sent("tho", k, t) for k, t in enumerate(swapped)]
-    beads = aligner_with_bridge(han, AM, tho).align("han", "tho", han, tho)
+    beads = aligner_with_bridge(han, AM, tho, merge_reordered=0).align("han", "tho", han, tho)
     assert "low_score" in beads[0].flags and "low_score" in beads[1].flags
     assert "low_score" not in beads[3].flags
+
+
+def test_swapped_lines_merged_into_2_2():
+    han = [sent("han", k, t) for k, t in enumerate(HAN)]
+    swapped = [THO[0], THO[2], THO[1], THO[3]]                      # đảo câu 2 và 3
+    tho = [sent("tho", k, t) for k, t in enumerate(swapped)]
+    beads = aligner_with_bridge(han, AM, tho).align("han", "tho", han, tho)
+    assert [(b.src, b.tgt) for b in beads] == [((0,), (0,)), ((1, 2), (1, 2)), ((3,), (3,))]
+    assert beads[1].flags == ("positional", "reordered") and beads[1].score > 0
+    assert not any("low_score" in b.flags for b in beads)
+
+
+def test_overlapping_shift_spans_join():
+    han = [sent("han", k, t) for k, t in enumerate(HAN)]
+    rotated = [THO[1], THO[2], THO[0], THO[3]]                      # 3 câu đầu xoay vòng
+    tho = [sent("tho", k, t) for k, t in enumerate(rotated)]
+    beads = aligner_with_bridge(han, AM, tho).align("han", "tho", han, tho)
+    assert [(b.src, b.tgt) for b in beads] == [((0, 1, 2), (0, 1, 2)), ((3,), (3,))]
 
 
 def test_unequal_counts_use_bertalign(monkeypatch):
