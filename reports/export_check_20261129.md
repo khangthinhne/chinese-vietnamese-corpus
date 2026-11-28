@@ -64,3 +64,44 @@ không dùng).
 
 Hiểu yêu cầu "100 hàng mỗi work, chia 25 hàng mỗi thành viên": mỗi thành viên kiểm 25 hàng của MỖI work (75 hàng tổng),
 không chỉ work mình phụ trách. Nếu ý là mỗi người chỉ kiểm work của mình, chia lại bằng `scripts/export_check.py`.
+
+## 4. Bản nộp đã xuất (2026-11-29, tag git `nop-20261129`)
+
+`python -m src.alignment.export --pair han-viet --work-id <W> --force` trên `data/` thật -> `data/<W>/07_export/<W>_parallel.tsv`,
+`.xlsx` (sheet DONG_HANG 4 cột + REVIEW) và `<W>_parallel_orphans.tsv`. File xuất cũ dóng nghĩa/thơ bằng `length`
+(`<W>_han-nghia_parallel.*`, `<W>_han-tho_parallel.*`) chuyển vào `07_export/old_length_20261126/`; file xuất cặp han-am
+cũ, `han-am/` (tool Lab) và `align50_CPO_19_dryrun.xlsx` giữ nguyên.
+
+CPO_17: `CPO_17_parallel.xlsx` là file đã có trong repo (commit `778de23`), giữ nguyên nội dung; `CPO_17_parallel.tsv`
+sinh lại từ sheet DONG_HANG (`scripts/export_check.py --make-tsv`; bản cũ khác ở xuống dòng CRLF). File này chỉ có cột
+Dịch âm (477/477); Dịch nghĩa và Dịch thơ trống toàn bộ.
+
+Kiểm tra (`python scripts/export_check.py --data-root data --check-files --self-check reports/self_check`): đủ 4 cột,
+không tab/xuống dòng trong ô, không ô gộp, không hàng ô Hán trống, TSV = XLSX từng ô.
+
+| Work | Hàng | Ô âm | Ô nghĩa | Ô thơ | Kiểm file | Câu Việt (theo ID) ở 2 hàng |
+|---|---|---|---|---|---|---|
+| CPO_17 | 477 | 477 | 0 | 0 | đạt | không kiểm được (chỉ có file) |
+| CPO_18 | 1081 | 1072 | 1035 | 4 | đạt | 0 |
+| CPO_19 | 3041 | 2991 | 3016 | 594 | đạt | 0 |
+| CPO_20 | 1544 | 1303 | 1297 | 928 | đạt | 0 |
+
+Ô Việt trùng chữ ở nhiều hàng (vd "Khâm thử!", "Cẩn bạch.", "Nàng hãy xem, nàng hãy xem!", điệp khúc Chinh phụ ngâm) là
+văn bản lặp thật trong sách, không phải câu bị chép lặp.
+
+Theo thành viên (tv3 gồm CPO_19 tr.624–833 và CPO_17):
+
+| Thành viên | Work | Hàng | Ô âm | Ô nghĩa | Ô thơ |
+|---|---|---|---|---|---|
+| tv3 | CPO_17 | 477 | 477 | 0 | 0 |
+| tv1 | CPO_18 | 1081 | 1072 | 1035 | 4 |
+| tv2 | CPO_19 | 2152 | 2102 | 2128 | 594 |
+| tv3 | CPO_19 | 889 | 889 | 888 | 0 |
+| tv4 | CPO_20 | 1544 | 1303 | 1297 | 928 |
+| **tv1** | tổng | 1081 | 1072 | 1035 | 4 |
+| **tv2** | tổng | 2152 | 2102 | 2128 | 594 |
+| **tv3** | tổng | 1366 | 1366 | 888 | 0 |
+| **tv4** | tổng | 1544 | 1303 | 1297 | 928 |
+
+Bảng tự kiểm tra CPO_17: `reports/self_check/CPO_17_self_check.xlsx` (100 hàng rút phân tầng theo thứ tự hàng, 4 sheet
+TV1..TV4 x 25; ID `CPO_17.R<số hàng>` vì nguồn web không có trang; TT không điền sẵn).

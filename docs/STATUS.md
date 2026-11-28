@@ -75,7 +75,17 @@ Cả 3 work đạt cổng 1–3 (`scripts/audit_segmentation.py`):
 
 `BAO_CAO.md` của gói chưa có (script đóng gói chưa viết); script sẽ lấy tên từ `common.package_dir`.
 
-## Task vừa xong: kiểm tra trước khi xuất file nộp (2026-11-29, báo cáo `reports/export_check_20261129.md`)
+## ĐÃ XUẤT BẢN NỘP (2026-11-29, tag git `nop-20261129`; báo cáo `reports/export_check_20261129.md` mục 4)
+- `data/<W>/07_export/<W>_parallel.tsv` + `.xlsx` (4 cột, sheet DONG_HANG) cho CPO_17, CPO_18, CPO_19, CPO_20;
+  `<W>_parallel_orphans.tsv` cho CPO_18-20. Commit xuất bản: `git rev-parse nop-20261129` (chưa push).
+- CPO_17 là file người dùng cung cấp (đã có trong repo từ `778de23`), chỉ có cột Dịch âm; TSV sinh lại từ DONG_HANG.
+- File xuất cũ dóng bằng `length` chuyển vào `07_export/old_length_20261126/`.
+- **Đang chờ thầy trả lời** về định dạng 4 cột và cách đếm cặp. Nếu đổi: sửa `src/alignment/rows.py` /
+  `src/alignment/export.py` rồi chỉ cần chạy lại `python -m src.alignment.export --pair han-viet --work-id <W> --force`
+  (CPO_17 chỉ cần `scripts/export_check.py --make-tsv`), không phải chạy lại OCR/segmentation/dóng.
+- Phần phát triển (lớp nghĩa/thơ còn tồn, CPO_20 văn xuôi không có âm, ...) để sau.
+
+## Task trước: kiểm tra trước khi xuất file nộp (2026-11-29, báo cáo `reports/export_check_20261129.md`)
 - Quy tắc hàng của `export --pair han-viet` đã sửa: mỗi hàng là đoạn Hán nhỏ nhất chứa trọn mọi bead của cả ba cặp
   (`src/alignment/rows.py`); trước đây mỗi câu Hán một hàng và câu Việt của bead nhiều câu Hán bị chép lặp.
 - Chạy thử trên bản sao: CPO_18 1081 hàng, CPO_19 3041, CPO_20 1544; không câu Việt nào ở 2 hàng; không hàng ô Hán
@@ -183,8 +193,8 @@ Bộ chuẩn: `eval/gold/` (xem `eval/gold/README.md`).
 ## Đang chờ người dùng quyết
 1. **Script đóng gói:** viết theo `docs/guideline_summary.md`; mã đề tài = mã tác phẩm, thư mục gói theo
    `common.package_dir` (bảng tên ở trên, chờ người dùng xác nhận 4 tên).
-2. **Xuất file nộp 4 cột:** quy tắc hàng đã sửa và chạy thử; chạy `python -m src.pipeline --config configs/<W>.json
-   --steps export` (ra `<W>_parallel.tsv/.xlsx`) khi chốt. Chờ kết quả bảng tự kiểm tra của thành viên.
+2. **File nộp 4 cột:** đã xuất (tag `nop-20261129`). Chờ thầy trả lời về định dạng / cách đếm cặp, và kết quả bảng
+   tự kiểm tra của thành viên (`reports/self_check/`, có cả CPO_17).
    CPO_20: 14 bài văn xuôi không có lớp âm (.047–.053, .067, .124–.126, .133, .154, .155) chưa đối chiếu ảnh.
 3. **Lớp nghĩa/thơ còn tồn** (báo cáo `batch_20261128.md` mục 4.4):
    - dòng âm trong nghĩa ở CPO_19.050, .162 và CPO_20.134;
