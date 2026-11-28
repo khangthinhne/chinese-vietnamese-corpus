@@ -110,7 +110,8 @@ def run(args) -> Path | None:
             s_items = [local_src[i] for i in b.src]
             t_items = [local_tgt[i] for i in b.tgt]
             flags = list(b.flags)
-            if "unaligned" not in flags and b.score < args.low_score:
+            # bead "positional" (aligner tho): score là điểm cầu nối âm, aligner tự gắn low_score khi nghi lệch
+            if "unaligned" not in flags and "positional" not in flags and b.score < args.low_score:
                 flags.append("low_score")
             if any("cross_page" in x.flags for x in s_items + t_items):
                 flags.append("cross_page")

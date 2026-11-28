@@ -1,4 +1,4 @@
-"""So sánh các lần dóng han-nghia (nhiều cấu hình) và, nếu có, chấm theo bộ chuẩn dóng tay.
+"""So sánh các lần dóng han-nghia / han-tho (nhiều cấu hình) và, nếu có, chấm theo bộ chuẩn dóng tay.
 
     python scripts/eval_han_nghia.py --work-id CPO_18,CPO_19,CPO_20 --data-root <bản sao> \
         --run labse=<...>/{work}/06_alignment/han-nghia.labse.xml --run bge=<...>.xml --run bge_bridge=<...>.xml \
@@ -12,6 +12,11 @@ Không có chuẩn: độ đồng thuận giữa từng cặp cấu hình, theo 
 Có chuẩn (xlsx dóng tay, sheet DONG_HANG_LAM_VIEC hoặc DONG_HANG, cột "Hán", "Dịch nghĩa", tuỳ chọn "Trang"):
 chiếu bản chuẩn lên ID câu pipeline (xem build_gold), rồi chấm strict / loose / link / row_acc (xem
 score_against_gold). --tune: chọn cấu hình tốt nhất theo strict F1 trên nửa tài liệu chẵn, báo trên nửa lẻ.
+
+--pair han-tho: lớp đích tho, chuẩn lấy cột "Dịch thơ". Hàng "TT thơ" = KHONG_CO là không có cặp (ô thơ coi như
+trống); OMISSION/ADDITION giữ nguyên ô thơ (ranh giới vẫn đúng). Điểm chính ("gold") chỉ tính trên tài liệu mà chuẩn
+có ít nhất một dòng thơ: bài văn xuôi KHONG_CO toàn 1-0 đúng hiển nhiên, gộp vào sẽ thổi phồng điểm; điểm trên mọi
+tài liệu ở "gold_all_docs".
 """
 
 from __future__ import annotations
@@ -130,7 +135,8 @@ def read_gold_rows(path: Path) -> list[dict]:
     rows = list(ws.iter_rows(values_only=True))
     header_idx = next(k for k, r in enumerate(rows) if r and "Hán" in [str(c).strip() for c in r if c])
     header = [str(c).strip() if c else "" for c in rows[header_idx]]
-    col = {name: header.index(name) for name in ("ID", "Trang", "Hán", "Dịch nghĩa") if name in header}
+    col = {name: header.index(name) for name in ("ID", "Trang", "Hán", "Dịch nghĩa", "Dịch thơ", "TT thơ")
+           if name in header}
 
     def cell(r, name):
         k = col.get(name)
@@ -142,8 +148,11 @@ def read_gold_rows(path: Path) -> list[dict]:
         if not han:
             continue
         page = str(cell(r, "Trang") or "").strip()
+        tt_tho = str(cell(r, "TT thơ") or "").strip().upper()
         out.append({"row": str(cell(r, "ID") or f"{path.stem}:{k}"), "page": int(page) if page.isdigit() else None,
-                    "han": han, "nghia": str(cell(r, "Dịch nghĩa") or "").strip()})
+                    "han": han, "nghia": str(cell(r, "Dịch nghĩa") or "").strip(),
+                    "tho": "" if tt_tho == "KHONG_CO" else str(cell(r, "Dịch thơ") or "").strip(),
+                    "tt_tho": tt_tho})
     wb.close()
     return out
 
@@ -192,11 +201,13 @@ def gold_region(rows: list[dict], han: list, nghia: list) -> tuple[list, list]:
     return [s for s in han if s.document_id in docs], [s for s in nghia if s.document_id in docs]
 
 
-def build_gold(rows: list[dict], han: list, nghia: list, min_cover: float = 0.3) -> dict:
-    """Bead chuẩn theo ID câu pipeline: [{src_ids, tgt_ids, rows, document_id}] + thống kê chiếu."""
+def build_gold(rows: list[dict], han: list, nghia: list, min_cover: float = 0.3, field: str = "nghia") -> dict:
+    """Bead chuẩn theo ID câu pipeline: [{src_ids, tgt_ids, rows, document_id}] + thống kê chiếu.
+    `field`: cột chuẩn của lớp đích ("nghia" | "tho"); `nghia` là câu pipeline của lớp đích đó (tên giữ nguyên, các
+    khoá thống kê "nghia_*" cũng là của lớp đích)."""
     han, nghia = gold_region(rows, han, nghia)
     h_links, h_cover, h_rows = project([r["han"] for r in rows], han, "han")
-    n_links, n_cover, n_rows = project([r["nghia"] for r in rows], nghia, "nghia")
+    n_links, n_cover, n_rows = project([r[field] for r in rows], nghia, "nghia")
     parent = list(range(len(rows)))
 
     def find(k):
@@ -221,7 +232,7 @@ def build_gold(rows: list[dict], han: list, nghia: list, min_cover: float = 0.3)
     doc_of = {s.id: s.document_id for s in han + nghia}
     for sid, (name, k) in sorted(side.items(), key=lambda kv: order[kv[0]]):
         comps[find(k)][f"{name}_ids"].append(sid)
-    has_nghia = {r["row"] for r in rows if gold_tokens(r["nghia"], "nghia")}
+    has_nghia = {r["row"] for r in rows if gold_tokens(r[field], "nghia")}
     beads, unreachable = [], []
     for c in comps.values():
         if not c["src_ids"]:
@@ -235,7 +246,7 @@ def build_gold(rows: list[dict], han: list, nghia: list, min_cover: float = 0.3)
     lost = [r["row"] for k, r in enumerate(rows) if h_rows[k] < 0.5]
     stats = {"rows": len(rows), "beads": len(beads),
              "han_token_cover": sum(h_rows) / len(rows) if rows else 0.0,
-             "nghia_token_cover": sum(n_rows[k] for k, r in enumerate(rows) if r["nghia"]) / max(1, sum(bool(r["nghia"]) for r in rows)),
+             "nghia_token_cover": sum(n_rows[k] for k, r in enumerate(rows) if r[field]) / max(1, sum(bool(r[field]) for r in rows)),
              "rows_han_lost": lost, "rows_nghia_unreachable": [r for c in unreachable for r in c["rows"]],
              "han_sents": sum(len(c["src_ids"]) for c in beads),
              "nghia_sents": sum(len(c["tgt_ids"]) for c in beads),
@@ -319,6 +330,7 @@ def review_sample(runs: dict[str, list[dict]], prefer: str, n: int, seed: int,
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--work-id", required=True, help="một work hoặc danh sách cách bằng dấu phẩy (gộp số liệu)")
+    p.add_argument("--pair", default="han-nghia", choices=("han-nghia", "han-tho"))
     p.add_argument("--data-root", default="data")
     p.add_argument("--run", action="append", required=True,
                    help="TÊN=đường_dẫn.xml (lặp lại); '{work}' trong đường dẫn được thay bằng từng work")
@@ -343,6 +355,9 @@ def main(argv=None) -> int:
     runs = dict(runs)
     report = {"work_id": args.work_id, "runs": {k: run_stats(v) for k, v in runs.items()},
               "agreement": compare_runs(runs) if len(runs) > 1 else {}}
+    tgt_layer = args.pair.split("-", 1)[1]
+    field = {"nghia": "nghia", "tho": "tho"}[tgt_layer]
+    report["pair"] = args.pair
     if args.gold:
         gold, report["gold_projection"] = [], {}
         for w in works:
@@ -353,14 +368,26 @@ def main(argv=None) -> int:
                 log.warning("%s: không có file chuẩn (%s)", w, pattern)
                 continue
             layout = DataLayout(Path(args.data_root), w)
-            han, nghia = load_sentences(layout, "han"), load_sentences(layout, "nghia")
+            han = load_sentences(layout, "han")
+            try:
+                nghia = load_sentences(layout, tgt_layer)
+            except FileNotFoundError:
+                nghia = []
             rows = [r for f in files for r in read_gold_rows(f)]
-            g = build_gold(rows, han, nghia)
+            if not any(r[field] for r in rows):
+                log.warning("%s: chuẩn không có dòng nào ở cột %s, bỏ qua", w, field)
+                continue
+            g = build_gold(rows, han, nghia, field=field)
             gold += g["beads"]
             report["gold_projection"][w] = {"files": [rel_to_repo(f) for f in files], **g["stats"]}
-        report["gold"] = {name: score_against_gold(bs, gold) for name, bs in runs.items()}
+        scope = None
+        if args.pair == "han-tho":     # chỉ tài liệu chuẩn có thơ (xem docstring)
+            scope = {g["document_id"] for g in gold if g["tgt_ids"]}
+            report["gold_all_docs"] = {name: score_against_gold(bs, gold) for name, bs in runs.items()}
+            report["gold_scope_docs"] = sorted(scope)
+        report["gold"] = {name: score_against_gold(bs, gold, scope) for name, bs in runs.items()}
         if args.tune:
-            gdocs = sorted({g["document_id"] for g in gold})
+            gdocs = sorted(scope) if scope is not None else sorted({g["document_id"] for g in gold})
             dev, test = set(gdocs[0::2]), set(gdocs[1::2])
             among = args.tune_among.split(",") if args.tune_among else list(runs)
             dev_scores = {name: score_against_gold(runs[name], gold, dev) for name in among}
@@ -378,7 +405,7 @@ def main(argv=None) -> int:
                 for b in read_alignments(am_path):
                     for s in b["src_ids"]:
                         am_of[s] = b["tgt_text"]
-            tgt_text.update({s.id: s.text for s in load_sentences(layout, "nghia")})
+            tgt_text.update({s.id: s.text for s in load_sentences(layout, tgt_layer)})
         rows = review_sample(runs, prefer, args.review, args.seed, am_of, tgt_text)
         if args.review_out:
             import csv

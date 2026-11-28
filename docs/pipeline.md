@@ -249,6 +249,19 @@ python scripts/eval_han_nghia.py --work-id CPO_18,CPO_19,CPO_20 --run a=<root>/{
 - Mô hình không tải được qua Python trên máy local (lỗi SSL). Đặt `HAN_VIET_MODEL_DIR` trỏ vào thư mục chứa `bge-m3\`
   trước khi chạy pipeline.
 
+### `tho` (han-tho)
+`src/alignment/tho.py`, lớp con của `bertalign`, dóng câu Hán ↔ dòng thơ dịch theo từng tài liệu:
+- số dòng Hán = số dòng thơ (`positional` = 1): 1-1 theo vị trí, cờ `positional`, score = điểm cầu nối âm của cặp; cờ
+  `low_score` khi dòng thơ ở vị trí i±1/i±2 trùng âm hơn dòng cùng vị trí >= `shift_margin` (0,05). `align.py` không áp
+  ngưỡng `--low-score` chung cho bead `positional`.
+- khác số dòng: bertalign (mọi tuỳ chọn của nó; mặc định bead tối đa 4 dòng mỗi phía).
+```powershell
+python -m src.alignment.align --pair han-tho --work-id CPO_20 --method tho --opt model=bge-m3 --opt bridge_weight=3 --force
+python scripts/eval_han_nghia.py --pair han-tho --work-id CPO_19,CPO_20 --run cur=data/{work}/06_alignment/han-tho.xml --gold
+```
+- `configs/CPO_19.json`, `CPO_20.json` dùng `tho` với `model=bge-m3`, `bridge_weight=3` (2026-11-29); CPO_18 giữ `length`.
+  Số liệu: `reports/han_tho_20261129.md` (strict F1 0,957 so với 0,804 của `length`, trên 33 tài liệu có thơ của chuẩn).
+
 ## Thêm engine OCR
 Class kế thừa `OcrEngine` trong `src/ocr/engines.py` + `@register_engine`, rồi `--engines <tên>`
 (nhiều engine + `--select best_conf` để so sánh/voting).

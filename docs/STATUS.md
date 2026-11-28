@@ -59,7 +59,16 @@ Cả 3 work đạt cổng 1–3 (`scripts/audit_segmentation.py`):
 | CPO_19 | 0,874 | 3519 | |
 | CPO_20 | 0,865 | 2058 | |
 
-## Task vừa xong: xử lý duyệt tay 1-0 (2026-11-29, báo cáo `reports/review_1_0_20261129.md`)
+## Task vừa xong: bộ dóng han-tho (2026-11-29, báo cáo `reports/han_tho_20261129.md`; chưa commit)
+- Aligner `tho` (`src/alignment/tho.py`): số dòng bằng nhau thì 1-1 theo vị trí (cờ `positional`, cầu nối âm từng cặp,
+  `low_score` khi nghi lệch), khác số dòng thì bertalign bge-m3 + cầu nối âm, bead tối đa 4 dòng mỗi phía.
+- Chấm `scripts/eval_han_nghia.py --pair han-tho` (cột "Dịch thơ"; KHONG_CO = không có cặp; điểm chính trên 33 tài
+  liệu chuẩn có thơ): strict F1 0,957 (`length` 0,804); chọn bridge_weight 3 trên nửa tài liệu, nửa còn lại 0,964.
+  CPO_19 1,000, CPO_20 0,924.
+- Config CPO_19, CPO_20 đổi `pairs.han-tho`; đã chạy trên `data/`. CPO_18 (16 dòng thơ, 2 bài) giữ `length`.
+- Bài nghi lỗi: 4 bài phú CPO_20 (.123, .153, .164, .186) dóng nhiều-nhiều; CPO_20.193, CPO_19.167 thơ dịch thiếu dòng.
+
+## Task trước: xử lý duyệt tay 1-0 (2026-11-29, báo cáo `reports/review_1_0_20261129.md`)
 - Nguồn: `assignment_submission/han-nghia-review/<W>/` (447 hàng, kết luận tự do, xếp 4 nhóm bằng luật).
 - Sửa: vùng tiêu đề Hán theo bbox (`layers.han.title_zone`, CPO_19/20); `running_header_edge_only` (chỉ CPO_19,
   bật chung làm hỏng CPO_18); override `continue` (CPO_18 tr.358-359); 13 hàng sửa tay OCR CPO_20 tr.772 (Qwen bịa).
@@ -111,7 +120,7 @@ Bộ chuẩn: `eval/gold/` (xem `eval/gold/README.md`).
   - Chấm lại trên `data/`: strict F1 0,913, row_acc 0,929.
   - Số bead: CPO_18 1132, CPO_19 3277, CPO_20 1777. Số bead 1-0 / 0-1: CPO_18 59 / 31, CPO_19 79 / 122,
     CPO_20 334 / 106.
-- **Chưa làm:** xuất file nộp 4 cột (chờ han-tho xong). `07_export` vẫn là bản cũ, dóng nghĩa bằng `length`.
+- **Chưa làm:** xuất file nộp 4 cột. `07_export` vẫn là bản cũ, dóng nghĩa bằng `length`.
 - **Nguồn lỗi lớn nhất:** chú thích, khảo dị, dịch thơ và âm lọt vào lớp nghĩa. Xem báo cáo, mục 6.
 - **Lỗi tách lớp mà bộ chuẩn phát hiện:** `CPO_20.0046` (mất lớp nghĩa) và `CPO_18.0209.002` (OCR mất dòng). Cả hai đã
   sửa trong đợt 2026-11-28.
@@ -119,6 +128,7 @@ Bộ chuẩn: `eval/gold/` (xem `eval/gold/README.md`).
   là 50 trang đầu, nơi lớp nghĩa sạch nhất, nên số liệu có thể tốt hơn thực tế.
 
 ## Báo cáo chính (`reports/`)
+- `han_tho_20261129.md`: bộ dóng han-tho (aligner `tho`, chấm theo cột "Dịch thơ", so với `length`).
 - `review_1_0_20261129.md`: xử lý duyệt tay câu Hán 1-0 (nguyên nhân, sửa, trước/sau, còn tồn).
 - `han_nghia_1_0_20261128.xlsx`: bảng câu Hán 1-0 gửi thành viên duyệt (bản đã điền ở `assignment_submission/`).
 - `batch_20261128.md`: sửa tay OCR, luật tiếng Anh, vòng sửa lớp nghĩa/thơ (trước/sau), phân rã 1-0.
@@ -133,7 +143,8 @@ Bộ chuẩn: `eval/gold/` (xem `eval/gold/README.md`).
 ## Đang chờ người dùng quyết
 1. **Script đóng gói:** viết theo `docs/guideline_summary.md` (cấu trúc `<MA_DE_TAI>_<W>/01_nguon … 04_dong_hang`,
    `BAO_CAO.md`). Cần mã đề tài `<MA_DE_TAI>`.
-2. **Xuất file nộp 4 cột:** chờ han-tho xong rồi chạy `export --pair han-viet` cho cả 3 work.
+2. **Xuất file nộp 4 cột:** han-tho đã xong (CPO_19/20; CPO_18 còn `length`), có thể chạy `export --pair han-viet`.
+   Cần quyết: CPO_18 có đổi han-tho sang `tho` không (16 dòng thơ, không có chuẩn).
 3. **Lớp nghĩa/thơ còn tồn** (báo cáo `batch_20261128.md` mục 4.4):
    - dòng âm trong nghĩa ở CPO_19.050, .162 và CPO_20.134;
    - tiểu sử tác giả trong nghĩa;

@@ -12,6 +12,7 @@ Hợp đồng:
     levenshtein  han-am     so khớp âm Hán-Việt với bản phiên âm (cần từ điển --opt reading_dict=...)
     length       bất kỳ     dóng theo độ dài (Gale-Church), KHÔNG cần model; baseline/dự phòng
     bertalign    han-nghia  embedding câu (LaBSE | bge-m3) + cầu nối âm tuỳ chọn (src/alignment/bertalign.py)
+    tho          han-tho    1-1 theo vị trí khi số dòng bằng nhau, ngược lại bertalign (src/alignment/tho.py)
 Dự kiến thêm (cùng giao diện): llm (cho dịch thơ). API CLC không được cấp nên không cài.
 
 Aligner có thể định nghĩa prepare(layout, src_layer, tgt_layer, src, tgt): align.py gọi MỘT lần với toàn bộ câu
@@ -377,3 +378,4 @@ class LengthAligner(Aligner):
 
 # Aligner ở module riêng (đăng ký khi import; phụ thuộc nặng như torch chỉ nạp lúc dùng).
 from src.alignment import bertalign as _bertalign  # noqa: E402,F401
+from src.alignment import tho as _tho  # noqa: E402,F401
