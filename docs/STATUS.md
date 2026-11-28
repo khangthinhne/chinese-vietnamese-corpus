@@ -75,6 +75,15 @@ Cả 3 work đạt cổng 1–3 (`scripts/audit_segmentation.py`):
 
 `BAO_CAO.md` của gói chưa có (script đóng gói chưa viết); script sẽ lấy tên từ `common.package_dir`.
 
+## Báo cáo và gói nộp (2026-11-29)
+- Báo cáo: nguồn `docs/report/BAO_CAO.md`, dựng `python scripts/build_report.py` (Word COM) -> `dist/report/BAO_CAO.pdf`
+  (4 trang) + `.docx`. Số liệu: `reports/report_stats.json` (`scripts/collect_report_stats.py --eval`); đối chiếu nguồn:
+  `reports/report_sources.md` (không đưa vào gói).
+- Gói: `python scripts/package_submission.py` -> `dist/HanViet_submission_<ngày>.zip` (187,2 MB, kèm PDF gốc), tự kiểm
+  tra sau giải nén. Text sạch `05_cleaning/text` đã sinh lại theo dữ liệu cuối (có cả CPO_17).
+- Còn `[CẦN BỔ SUNG]` trong báo cáo: họ tên tv1–tv4, họ tên đầy đủ Đạt, ngày crawl CPO_17, khai báo dùng trợ lý AI,
+  tỉ lệ lỗi tự kiểm tra (thành viên chưa điền).
+
 ## ĐÃ XUẤT BẢN NỘP (2026-11-29, tag git `nop-20261129`; báo cáo `reports/export_check_20261129.md` mục 4)
 - `data/<W>/07_export/<W>_parallel.tsv` + `.xlsx` (4 cột, sheet DONG_HANG) cho CPO_17, CPO_18, CPO_19, CPO_20;
   `<W>_parallel_orphans.tsv` cho CPO_18-20. Commit xuất bản: `git rev-parse nop-20261129` (chưa push).
