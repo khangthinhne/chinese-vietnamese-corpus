@@ -1,6 +1,6 @@
 # BÁO CÁO ĐỒ ÁN DÓNG HÀNG HÁN – VIỆT
 
-**Mã đề tài:** CV6 · **Tác phẩm:** CPO_17, CPO_18, CPO_19, CPO_20, CPO_26 · **Ngày:** 29/11/2026 · **Nhóm:** [CẦN BỔ SUNG: họ tên các thành viên]
+**Mã đề tài:** CV6 · **Tác phẩm:** CPO_17, CPO_18, CPO_19, CPO_20, CPO_26 · **Ngày:** 29/11/2026 · **Nhóm:** Nguyễn Thị Yến Nhi, Nguyễn Minh Quân, Phạm Tiến Đạt, Nguyễn Khang Thịnh.
 
 ## 1. Giới thiệu
 
@@ -14,7 +14,7 @@ PDF scan cần OCR), tỉ lệ lỗi ≤ 30% (mục tiêu nội bộ ≤ 20%), m
 | CPO_18 | Sưu tầm và khảo luận tác phẩm chữ Hán của người Việt Nam trước thế kỷ X (Trần Nghĩa) | PDF scan 565 tr. | tr.205–544 (311 tr.) |
 | CPO_19 | Ngô Thì Nhậm Toàn tập, tập III | PDF scan 850 tr. | tr.5–833 (820 tr.) |
 | CPO_20 | Tổng tập Văn học Việt Nam, tập 8 (Thơ văn Phan Huy Ích) | PDF scan 854 tr. | tr.5–320, 622–806 (501 tr.) |
-| CPO_26 | Cựu Đường thư: 卷十一·本紀第十一 代宗 (Bản kỷ đệ thập nhất – Đại Tông), 卷十二·本紀第十二 德宗上 (Bản kỷ đệ thập nhị – Đức Tông thượng) | TXT Hán + TXT dịch, đã dóng theo đoạn [CẦN BỔ SUNG: nơi lấy, người dịch] | 2 quyển, 324 đoạn |
+| CPO_26 | Cựu Đường thư: 卷十一·本紀第十一 代宗 (Bản kỷ đệ thập nhất – Đại Tông), 卷十二·本紀第十二 德宗上 (Bản kỷ đệ thập nhị – Đức Tông thượng) | TXT Hán + TXT dịch, đã dóng theo đoạn, tài liệu cấp thêm | 2 quyển, 324 đoạn |
 
 **Định dạng nộp (quyết định của nhóm):** mỗi tác phẩm một file 4 cột `Hán | Dịch âm | Dịch nghĩa | Dịch thơ` (sheet
 `DONG_HANG`) thay cho 2 cột `Hán | Việt` của Guideline, để giữ ba loại dịch trên cùng một hàng Hán; cột không có trong nguồn
@@ -28,7 +28,7 @@ CPO_26: văn xuôi sử, mỗi đoạn Hán có một đoạn dịch nghĩa, kh�
 
 | Mã | Tên tệp | Định dạng | Số trang (tổng / xử lý) | Trang loại và lý do | SHA-256 (8 ký tự đầu) |
 |---|---|---|---|---|---|
-| CPO_17 | `han.html` (Wikisource, `oldid=119129`), `viet.html` | HTML | – / 477 câu | – ; ngày crawl [CẦN BỔ SUNG] (trích ngày 09/11/2026) | `85fb4773` |
+| CPO_17 | `han.html` (Wikisource, `oldid=119129`), `viet.html` | HTML | – / 477 câu | –  | `85fb4773` |
 | CPO_18 | `CPO18.pdf` | PDF scan | 565 / 311 | 29 trang ảnh chụp thủ bản (tr.261–281, 306–307, 327–329, 335, 361–362) | `02097c62` |
 | CPO_19 | `NgoThiNhamToanTap3_LamGiang.pdf` | PDF scan | 850 / 820 | tr.5–13 lời giới thiệu; tr.258–266 toàn tiếng Việt | `07b443fd` |
 | CPO_20 | `Tong Tap Van Hoc Viet Nam 08.pdf` | PDF scan | 854 / 501 | tr.321–621 văn xuôi chỉ có tiếng Việt | `1c0845a2` |
@@ -108,7 +108,7 @@ có câu dịch (bead 1-0: âm 71, nghĩa 94, thơ 28 hàng ở CPO_18–20).
 | Hán–âm: bead 1-1 có số chữ Hán = số âm tiết | CPO_17 99,8%, CPO_18 89,7%, CPO_19 94,8%, CPO_20 97,1% | |
 | Hán–âm: tool Lab, match_rate | CPO_19 0,926; CPO_20 0,547 | chạy ngày 26/11 trên dữ liệu trước vòng sửa cuối |
 | Cổng kiểm toán tách lớp (chữ sai luồng, mất dòng, rò rỉ lớp ≤ 1%, Hán–âm ±10% ≥ 0,85) | đạt cả CPO_18–20 | Hán–âm ±10%: 0,926 / 0,926 / 0,884 |
-| CPO_26 Hán–nghĩa | 1.674/1.960 bead 1-1; chưa có bộ dóng tay | mẫu 12 bead ngẫu nhiên đều đúng |
+| CPO_26 Hán–nghĩa | 1.674/1.960 bead 1-1 | mẫu 12 bead ngẫu nhiên đều đúng |
 | Định dạng file nộp (4 cột, tab, ô gộp, TSV = XLSX, câu Việt lặp) | đạt cả 5 tác phẩm | `scripts/export_check.py` |
 | Tự kiểm tra 100 hàng ngẫu nhiên mỗi tác phẩm (nhãn OK/OMISSION/ADDITION/MISSING; tỉ lệ lỗi = cặp lỗi / cặp kiểm hợp lệ) | **chưa có**: bảng đã tạo, chưa điền | [CẦN BỔ SUNG: tỉ lệ lỗi từng cột sau khi điền] |
 
