@@ -20,6 +20,11 @@
 - 69 TXT `ocr_raw_text` (mục 10.5 của báo cáo audit segmentation) đã bị xoá trong commit `5d49ba6`. Không còn thay
   đổi nào đang chờ trong `git status data/`.
 
+## CER / WER và báo cáo (2026-11-30)
+- `scripts/eval_ocr_cer.py` -> `reports/ocr_cer_20261130.json`: so văn bản sau OCR + làm sạch với bản hiệu đính tay của
+  bộ dóng tay (50 trang/tác phẩm CPO_18–20). Hán CER 6,8%; Việt CER 4,0% / WER 7,8% (chỉ câu khớp chuẩn: Hán 5,0%,
+  Việt 2,0% / 5,6%). Đã đưa vào báo cáo mục 5 (vẫn 4 trang). Không khai báo dùng AI (người dùng: không yêu cầu).
+
 ## Quyết định đã chốt
 - **Định dạng nộp:** một file 4 cột `Hán | Dịch âm | Dịch nghĩa | Dịch thơ` cho mỗi tác phẩm, xuất bằng
   `python -m src.alignment.export --pair han-viet`. File `.tsv` và `.xlsx` phải giống hệt nhau, sheet `DONG_HANG`.
@@ -92,7 +97,7 @@ Cả 3 work đạt cổng 1–3 (`scripts/audit_segmentation.py`):
   `<W>_parallel_orphans.tsv` cho CPO_18-20. Commit xuất bản: `git rev-parse nop-20261129` (chưa push).
 - CPO_17 là file người dùng cung cấp (đã có trong repo từ `778de23`), chỉ có cột Dịch âm; TSV sinh lại từ DONG_HANG.
 - File xuất cũ dóng bằng `length` chuyển vào `07_export/old_length_20261126/`.
-- **Đang chờ thầy trả lời** về định dạng 4 cột và cách đếm cặp. Nếu đổi: sửa `src/alignment/rows.py` /
+- **Không hỏi thầy nữa** (người dùng chốt 2026-11-30): giữ định dạng 4 cột hiện tại. Nếu sau này cần đổi: sửa `src/alignment/rows.py` /
   `src/alignment/export.py` rồi chỉ cần chạy lại `python -m src.alignment.export --pair han-viet --work-id <W> --force`
   (CPO_17 chỉ cần `scripts/export_check.py --make-tsv`), không phải chạy lại OCR/segmentation/dóng.
 - Phần phát triển (lớp nghĩa/thơ còn tồn, CPO_20 văn xuôi không có âm, ...) để sau.
@@ -205,8 +210,7 @@ Bộ chuẩn: `eval/gold/` (xem `eval/gold/README.md`).
 ## Đang chờ người dùng quyết
 1. **Script đóng gói:** viết theo `docs/guideline_summary.md`; mã đề tài = mã tác phẩm, thư mục gói theo
    `common.package_dir` (bảng tên ở trên, chờ người dùng xác nhận 4 tên).
-2. **File nộp 4 cột:** đã xuất (tag `nop-20261129`). Chờ thầy trả lời về định dạng / cách đếm cặp, và kết quả bảng
-   tự kiểm tra của thành viên (`reports/self_check/`, có cả CPO_17).
+2. **File nộp 4 cột:** đã xuất (tag `nop-20261129`); không hỏi thầy nữa. Bảng tự kiểm tra đã điền đủ 5 tác phẩm.
    CPO_20: 14 bài văn xuôi không có lớp âm (.047–.053, .067, .124–.126, .133, .154, .155) chưa đối chiếu ảnh.
 3. **Lớp nghĩa/thơ còn tồn** (báo cáo `batch_20261128.md` mục 4.4):
    - dòng âm trong nghĩa ở CPO_19.050, .162 và CPO_20.134;

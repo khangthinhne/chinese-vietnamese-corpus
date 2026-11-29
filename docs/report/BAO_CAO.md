@@ -45,10 +45,7 @@ CPO_26: văn xuôi sử, mỗi đoạn Hán có một đoạn dịch nghĩa, kh�
 | Thư viện, phần cứng | Python 3.11.18, pandas 3.1.1, openpyxl 3.1.5; GPU NVIDIA RTX 3050 Laptop 6 GB |
 
 Lý do chọn: chữ Hán in thưa theo lưới, nhận dạng cả trang bị đọc theo cột nên phải cắt từng dòng; Qwen đọc tiếng Việt có
-dấu tốt hơn chữ Hán. Guideline gợi ý API CLC cho dịch nghĩa nhưng nhóm không được cấp API, nên dùng BERTAlign chạy cục bộ
-và đánh giá bằng bộ dóng tay. CPO_17 và CPO_26 là văn bản sẵn có nên không qua OCR.
-
-[CẦN BỔ SUNG: nhóm quyết định có khai báo việc dùng trợ lý AI (Claude Code) trong phát triển mã hay không.]
+dấu tốt hơn chữ Hán. CPO_17 và CPO_26 là văn bản sẵn có nên không qua OCR.
 
 ## 3. Quy trình thực hiện
 
@@ -103,6 +100,7 @@ có câu dịch (bead 1-0: âm 71, nghĩa 94, thơ 28 hàng ở CPO_18–20).
 
 | Tiêu chí | Kết quả | Ghi chú |
 |---|---|---|
+| OCR + làm sạch: CER / WER so với bản hiệu đính tay (50 trang mỗi tác phẩm CPO_18–20) | Hán CER **6,8%**; Việt CER **4,0%**, WER **7,8%** | chỉ câu khớp chuẩn: Hán 5,0%; Việt 2,0% / 5,6% |
 | Hán–nghĩa theo bộ dóng tay (397 bead chuẩn, CPO_18–20) | strict F1 **0,918**, row_acc 0,931 | baseline độ dài `length`: 0,740 / 0,792 |
 | Hán–thơ theo bộ dóng tay (336 bead, 33 bài có thơ) | strict F1 **0,957**, row_acc 0,948 | `length`: 0,804 / 0,797 |
 | Hán–âm: bead 1-1 có số chữ Hán = số âm tiết | CPO_17 99,8%, CPO_18 89,7%, CPO_19 94,8%, CPO_20 97,1% | |
@@ -115,6 +113,23 @@ có câu dịch (bead 1-0: âm 71, nghĩa 94, thơ 28 hàng ở CPO_18–20).
 Bộ dóng tay gồm 50 trang đầu mỗi tác phẩm CPO_18–20 do nhóm dóng; cách chấm: chiếu bộ chuẩn lên ID câu của pipeline,
 strict F1 = bead trùng khít, row_acc = tỉ lệ câu Hán nhận đúng tập câu dịch. **Bộ chuẩn đã được dùng trong lúc phát triển**
 (chọn tham số, phát hiện lỗi), nên số liệu có thể lạc quan so với phần còn lại của sách.
+
+**CER / WER** (`scripts/eval_ocr_cer.py`): tham chiếu là chữ trong bộ dóng tay, do thành viên đối chiếu PDF và sửa lỗi
+OCR, đã bỏ tiêu đề, số trang và chú thích. Giả thuyết là câu cùng lớp sau OCR và làm sạch (đúng phần vào file nộp), so
+theo từng bài. Hai phía đều chuẩn hoá NFC, chữ thường, bỏ dấu câu. CER = khoảng cách Levenshtein ký tự / số ký tự
+chuẩn. WER tính trên âm tiết, chỉ cho tiếng Việt, vì chữ Hán không có ranh giới từ.
+
+| Tác phẩm | Hán CER | Âm CER / WER | Nghĩa CER / WER | Thơ CER / WER |
+|---|---|---|---|---|
+| CPO_18 | 7,6% | 3,5% / 9,5% | 4,0% / 5,6% | – |
+| CPO_19 | 1,6% | 3,6% / 7,4% | 6,9% / 9,3% | 1,3% / 4,1% |
+| CPO_20 | 10,9% | 4,0% / 10,9% | 2,3% / 5,7% | 4,8% / 11,2% |
+| **Cả 3** (5.660 chữ Hán; 71.233 ký tự Việt) | **6,8%** | **3,7% / 9,3%** | **4,3% / 6,6%** | **3,4% / 8,3%** |
+
+Số trên gồm cả lỗi tách lớp: chú thích lọt vào nghĩa (CPO_18.001), tiêu đề và rác OCR trong lớp Hán (CPO_20.010). Khi chỉ
+giữ câu khớp với chuẩn (gần với lỗi nhận dạng thuần), Hán còn 5,0% và Việt còn 2,0% CER / 5,6% WER. WER âm cao hơn CER
+vì sai một dấu thanh là sai cả âm tiết. Bản chuẩn được sửa từ chính văn bản của pipeline, nên lỗi người kiểm bỏ sót
+không bị tính: đây là **cận dưới** của tỉ lệ lỗi. CPO_17 và CPO_26 không qua OCR.
 
 **Tự kiểm tra** (bảng trong `TU_KIEM_TRA/`): 100 hàng rút ngẫu nhiên, phân tầng theo trang, mỗi tác phẩm; mỗi ô dịch gắn một
 nhãn; ô mà nguồn không có loại dịch đó là `KHONG_CO`, không tính. Số ô lỗi / số ô được kiểm:
@@ -148,7 +163,7 @@ dịch thơ vượt rõ baseline trên bộ dóng tay; tự kiểm tra 500 hàng
 
 **Hạn chế:** OCR chưa được sửa tay toàn bộ (mới sửa các trang nặng nhất); rò rỉ lớp còn lại (chú thích, dòng âm trong
 nghĩa ở vài bài); ô âm trống ở CPO_20 chưa xác minh với ảnh; CPO_26 chưa có bộ dóng tay để chấm; dịch nghĩa CPO_20 có tỉ lệ lỗi tự kiểm
-22,1%, cần rà thêm ranh giới câu; đang chờ giảng viên trả lời về định dạng 4 cột và cách đếm cặp; số liệu tool Lab tính trên dữ liệu trước vòng sửa
+22,1%, cần rà thêm ranh giới câu; CER chữ Hán CPO_20 10,9%; số liệu tool Lab tính trên dữ liệu trước vòng sửa
 cuối; CPO_17 chỉ có dịch âm.
 
 **Hướng phát triển:** bộ dóng tay ở nửa sau mỗi sách và cho CPO_26 để đánh giá khách quan; giao diện hiệu đính OCR và dóng

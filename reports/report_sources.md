@@ -37,7 +37,8 @@ khoá JSON viết dạng `works.CPO_18.export.rows`.
 | 5 | match_rate tool Lab, ngày file | `works.<W>.alignment.lab_tool` (← `07_export/han-am/statistic.json`, mtime 2026-11-26) |
 | 5 | cổng kiểm toán, Hán–âm ±10% | `evaluation.audit` (`scripts/audit_segmentation.py --json`) |
 | 5 | định dạng file nộp | `works.<W>.export.files` (`scripts/export_check.check_files`) |
-| 5 | tự kiểm tra | `self_check` (← `reports/self_check/*.xlsx`: 0 hàng có nhãn của người kiểm) |
+| 5 | tự kiểm tra (tỉ lệ lỗi từng cột) | `self_check.group`, `self_check.works.*.error_rate` (← `reports/self_check/*.xlsx`, CPO_18–20 nhóm kiểm, CPO_17/26 Claude kiểm theo văn bản) |
+| 5 | CER / WER | `reports/ocr_cer_20261130.json` (`scripts/eval_ocr_cer.py`): `export.*` (số chính), `matched.*` (chỉ câu khớp chuẩn) |
 | 5 | 11 tiêu đề lọt; rò rỉ < 1% | `reports/review_1_0_20261129.md` mục 4; cổng 2 của audit (`leak_share` ≤ 0,01) |
 | 6 | các hạn chế | `docs/STATUS.md` "Đang chờ người dùng quyết" |
 
