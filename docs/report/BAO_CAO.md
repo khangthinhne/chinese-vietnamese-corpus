@@ -1,6 +1,6 @@
 # BÁO CÁO ĐỒ ÁN DÓNG HÀNG HÁN – VIỆT
 
-**Mã đề tài:** CV6 · **Tác phẩm:** CPO_17, CPO_18, CPO_19, CPO_20, CPO_26 · **Ngày:** 29/11/2026 · **Nhóm:** Nguyễn Thị Yến Nhi, Nguyễn Minh Quân, Phạm Tiến Đạt, Nguyễn Khang Thịnh.
+**Mã đề tài:** CV6 · **Tác phẩm:** CPO_17, CPO_18, CPO_19, CPO_20, CPO_26 · **Ngày:** 29/11/2026 · **Nhóm:** Nguyễn Thị Yến Nhi (24125071), Nguyễn Minh Quân (24125040), Phạm Tiến Đạt (24125027), Nguyễn Khang Thịnh (24125104) (Nhóm trưởng).
 
 ## 1. Giới thiệu
 
@@ -16,8 +16,8 @@ PDF scan cần OCR), tỉ lệ lỗi ≤ 30% (mục tiêu nội bộ ≤ 20%), m
 | CPO_20 | Tổng tập Văn học Việt Nam, tập 8 (Thơ văn Phan Huy Ích) | PDF scan 854 tr. | tr.5–320, 622–806 (501 tr.) |
 | CPO_26 | Cựu Đường thư: 卷十一·本紀第十一 代宗 (Bản kỷ đệ thập nhất – Đại Tông), 卷十二·本紀第十二 德宗上 (Bản kỷ đệ thập nhị – Đức Tông thượng) | TXT Hán + TXT dịch, đã dóng theo đoạn, tài liệu cấp thêm | 2 quyển, 324 đoạn |
 
-**Định dạng nộp (quyết định của nhóm):** mỗi tác phẩm một file 4 cột `Hán | Dịch âm | Dịch nghĩa | Dịch thơ` (sheet
-`DONG_HANG`) thay cho 2 cột `Hán | Việt` của Guideline, để giữ ba loại dịch trên cùng một hàng Hán; cột không có trong nguồn
+**Định dạng nộp:** mỗi tác phẩm một file 4 cột `Hán | Dịch âm | Dịch nghĩa | Dịch thơ` (sheet
+`DONG_HANG`) để giữ ba loại dịch trên cùng một hàng Hán; cột không có trong nguồn
 để trống. Mọi quy tắc kỹ thuật khác (tab, không xuống dòng trong ô, không gộp ô, TSV = XLSX) giữ nguyên.
 
 ## 2. Dữ liệu và công cụ
@@ -28,11 +28,11 @@ CPO_26: văn xuôi sử, mỗi đoạn Hán có một đoạn dịch nghĩa, kh�
 
 | Mã | Tên tệp | Định dạng | Số trang (tổng / xử lý) | Trang loại và lý do | SHA-256 (8 ký tự đầu) |
 |---|---|---|---|---|---|
-| CPO_17 | `han.html` (Wikisource, `oldid=119129`), `viet.html` | HTML | – / 477 câu | –  | `85fb4773` |
-| CPO_18 | `CPO18.pdf` | PDF scan | 565 / 311 | 29 trang ảnh chụp thủ bản (tr.261–281, 306–307, 327–329, 335, 361–362) | `02097c62` |
-| CPO_19 | `NgoThiNhamToanTap3_LamGiang.pdf` | PDF scan | 850 / 820 | tr.5–13 lời giới thiệu; tr.258–266 toàn tiếng Việt | `07b443fd` |
-| CPO_20 | `Tong Tap Van Hoc Viet Nam 08.pdf` | PDF scan | 854 / 501 | tr.321–621 văn xuôi chỉ có tiếng Việt | `1c0845a2` |
-| CPO_26 | `011.han.txt`, `011.viet.txt`, `012.han.txt`, `012.viet.txt` | TXT | 2 quyển / 324 cặp đoạn | – | (xem `nguon.md` trong gói) |
+| CPO_17 | `Chinh phụ ngâm` (Wikisource, `oldid=119129`), `viet.html` | HTML | – / 477 câu | –  | `85fb4773` |
+| CPO_18 | `Sưu tầm và khảo luận tác phẩm chữ Hán của người Việt Nam trước thế kỷ X` | PDF scan | 565 / 311 | 29 trang ảnh chụp thủ bản (tr.261–281, 306–307, 327–329, 335, 361–362) | `02097c62` |
+| CPO_19 | `Ngô Thì Nhậm Toàn Tập - 3` | PDF scan | 850 / 820 | tr.5–13 lời giới thiệu; tr.258–266 toàn tiếng Việt | `07b443fd` |
+| CPO_20 | `Tổng Tập Văn học Việt Nam 8` | PDF scan | 854 / 501 | tr.321–621 văn xuôi chỉ có tiếng Việt | `1c0845a2` |
+| CPO_26 | `Cựu Đường Thư — quyển 11–12` | TXT | 2 quyển / 324 cặp đoạn | – | (xem `nguon.md` trong gói) |
 
 | Bước | Công cụ / mô hình |
 |---|---|
@@ -42,7 +42,7 @@ CPO_26: văn xuôi sử, mỗi đoạn Hán có một đoạn dịch nghĩa, kh�
 | Dóng Hán – dịch âm | Tool Levenshtein của Lab + từ điển Lab; tra phồn thể bằng OpenCC 1.4.2 |
 | Dóng Hán – dịch nghĩa | BERTAlign tự cài lại, embedding BAAI/bge-m3 + "cầu nối âm" (trùng n-gram âm tiết giữa câu âm và câu dịch; CPO_26 không có âm nên chỉ dùng embedding) |
 | Dóng Hán – dịch thơ | Aligner `tho`: số dòng bằng nhau thì 1-1 theo vị trí, ngược lại BERTAlign như trên |
-| Thư viện, phần cứng | Python 3.11.18, pandas 3.1.1, openpyxl 3.1.5; GPU NVIDIA RTX 3050 Laptop 6 GB |
+| Thư viện, phần cứng | Python 3.11.18, pandas 3.1.1, openpyxl 3.1.5;|
 
 Lý do chọn: chữ Hán in thưa theo lưới, nhận dạng cả trang bị đọc theo cột nên phải cắt từng dòng; Qwen đọc tiếng Việt có
 dấu tốt hơn chữ Hán. CPO_17 và CPO_26 là văn bản sẵn có nên không qua OCR.
