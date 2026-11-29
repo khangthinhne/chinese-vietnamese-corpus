@@ -1,45 +1,38 @@
 # BÁO CÁO ĐỒ ÁN DÓNG HÀNG HÁN – VIỆT
 
-**Mã đề tài / tác phẩm:** CPO_17, CPO_18, CPO_19, CPO_20 · **Ngày:** 29/11/2026 · **Phiên bản dữ liệu:** tag git `nop-20261129`
-
-| Thành viên | Phụ trách (OCR, rà soát, file nộp) | Dóng tay bộ chuẩn 50 trang |
-|---|---|---|
-| tv1: [CẦN BỔ SUNG: họ tên] | CPO_18, tr.205–544 | Nguyễn Minh Quân: CPO_18 tr.205–254 |
-| tv2: [CẦN BỔ SUNG: họ tên] | CPO_19, tr.5–623 | Đạt [CẦN BỔ SUNG: họ tên đầy đủ]: CPO_19 tr.14–63 |
-| tv3: [CẦN BỔ SUNG: họ tên] | CPO_19, tr.624–833; CPO_17 | – |
-| tv4: [CẦN BỔ SUNG: họ tên] | CPO_20, tr.5–320 và 622–806; điều phối, pipeline | Nguyễn Thị Yến Nhi: CPO_20 tr.5–56 |
-
-[CẦN BỔ SUNG: ghép tên với tv1–tv4; repo chỉ ghi phân công theo mã tv và người dóng tay bộ chuẩn.]
+**Mã đề tài:** CV6 · **Tác phẩm:** CPO_17, CPO_18, CPO_19, CPO_20, CPO_26 · **Ngày:** 29/11/2026 · **Nhóm:** [CẦN BỔ SUNG: họ tên các thành viên]
 
 ## 1. Giới thiệu
 
-Mục tiêu: xây dựng dữ liệu song ngữ Hán–Việt cấp câu/đoạn từ 4 tác phẩm, mỗi câu Hán gắn với bản **dịch âm** (phiên âm
-Hán Việt), **dịch nghĩa** và **dịch thơ** nếu sách có. Kết quả mong đợi theo Guideline: tối thiểu 2.000 cặp hợp lệ mỗi
-thành viên (8.000 cặp cho nhóm, tài liệu PDF scan cần OCR); tỉ lệ lỗi ≤ 30% (mục tiêu nội bộ ≤ 20%); mỗi tác phẩm nộp
-đồng thời `.tsv` và `.xlsx` giống hệt nhau.
+Mục tiêu: xây dựng dữ liệu song ngữ Hán–Việt cấp câu/đoạn, mỗi câu Hán gắn với bản **dịch âm** (phiên âm Hán Việt),
+**dịch nghĩa** và **dịch thơ** nếu nguồn có. Kết quả mong đợi theo Guideline: tối thiểu 8.000 cặp hợp lệ cho nhóm (tài liệu
+PDF scan cần OCR), tỉ lệ lỗi ≤ 30% (mục tiêu nội bộ ≤ 20%), mỗi tác phẩm nộp đồng thời `.tsv` và `.xlsx` giống hệt nhau.
 
-| Mã | Tác phẩm | Nguồn | Phạm vi xử lý | Phụ trách |
-|---|---|---|---|---|
-| CPO_17 | Chinh phụ ngâm | Wikisource tiếng Việt (HTML) | toàn văn, 477 câu | tv3 |
-| CPO_18 | Sưu tầm và khảo luận tác phẩm chữ Hán của người Việt Nam trước thế kỷ X (Trần Nghĩa) | PDF scan 565 tr. | tr.205–544 (311 tr.) | tv1 |
-| CPO_19 | Ngô Thì Nhậm Toàn tập, tập III | PDF scan 850 tr. | tr.5–833 (820 tr.) | tv2, tv3 |
-| CPO_20 | Tổng tập Văn học Việt Nam, tập 8 (Thơ văn Phan Huy Ích) | PDF scan 854 tr. | tr.5–320, 622–806 (501 tr.) | tv4 |
+| Mã | Tác phẩm | Nguồn | Phạm vi xử lý |
+|---|---|---|---|
+| CPO_17 | Chinh phụ ngâm | Wikisource tiếng Việt (HTML) | toàn văn, 477 câu |
+| CPO_18 | Sưu tầm và khảo luận tác phẩm chữ Hán của người Việt Nam trước thế kỷ X (Trần Nghĩa) | PDF scan 565 tr. | tr.205–544 (311 tr.) |
+| CPO_19 | Ngô Thì Nhậm Toàn tập, tập III | PDF scan 850 tr. | tr.5–833 (820 tr.) |
+| CPO_20 | Tổng tập Văn học Việt Nam, tập 8 (Thơ văn Phan Huy Ích) | PDF scan 854 tr. | tr.5–320, 622–806 (501 tr.) |
+| CPO_26 | Cựu Đường thư: 卷十一·本紀第十一 代宗 (Bản kỷ đệ thập nhất – Đại Tông), 卷十二·本紀第十二 德宗上 (Bản kỷ đệ thập nhị – Đức Tông thượng) | TXT Hán + TXT dịch, đã dóng theo đoạn [CẦN BỔ SUNG: nơi lấy, người dịch] | 2 quyển, 324 đoạn |
 
 **Định dạng nộp (quyết định của nhóm):** mỗi tác phẩm một file 4 cột `Hán | Dịch âm | Dịch nghĩa | Dịch thơ` (sheet
-`DONG_HANG`) thay cho 2 cột `Hán | Việt` của Guideline, để giữ ba loại dịch trên cùng một hàng Hán. Mọi quy tắc kỹ thuật
-khác (tab, không xuống dòng trong ô, không gộp ô, TSV = XLSX) giữ nguyên.
+`DONG_HANG`) thay cho 2 cột `Hán | Việt` của Guideline, để giữ ba loại dịch trên cùng một hàng Hán; cột không có trong nguồn
+để trống. Mọi quy tắc kỹ thuật khác (tab, không xuống dòng trong ô, không gộp ô, TSV = XLSX) giữ nguyên.
 
 ## 2. Dữ liệu và công cụ
 
-**Kiểm kê nguồn (Guideline bước 2).** Ngôn ngữ: Hán (phồn thể) và tiếng Việt, Hán và Việt in chung một quyển theo thứ
-tự từng bài: chữ Hán → PHIÊN ÂM → DỊCH NGHĨA → DỊCH THƠ (có bài thiếu một hoặc hai phần) → chú thích/khảo dị.
+**Kiểm kê nguồn (Guideline bước 2).** CPO_18–20: Hán (phồn thể) và tiếng Việt in chung một quyển, theo từng bài: chữ Hán →
+PHIÊN ÂM → DỊCH NGHĨA → DỊCH THƠ (có bài thiếu phần) → chú thích/khảo dị. CPO_17: một trang web chứa chữ Hán và phiên âm.
+CPO_26: văn xuôi sử, mỗi đoạn Hán có một đoạn dịch nghĩa, không có phiên âm và dịch thơ.
 
 | Mã | Tên tệp | Định dạng | Số trang (tổng / xử lý) | Trang loại và lý do | SHA-256 (8 ký tự đầu) |
 |---|---|---|---|---|---|
-| CPO_17 | `han.html` (Wikisource, `oldid=119129`) | HTML | – / 477 câu | – ; ngày crawl [CẦN BỔ SUNG] (trích ngày 09/11/2026) | `85fb4773` |
+| CPO_17 | `han.html` (Wikisource, `oldid=119129`), `viet.html` | HTML | – / 477 câu | – ; ngày crawl [CẦN BỔ SUNG] (trích ngày 09/11/2026) | `85fb4773` |
 | CPO_18 | `CPO18.pdf` | PDF scan | 565 / 311 | 29 trang ảnh chụp thủ bản (tr.261–281, 306–307, 327–329, 335, 361–362) | `02097c62` |
 | CPO_19 | `NgoThiNhamToanTap3_LamGiang.pdf` | PDF scan | 850 / 820 | tr.5–13 lời giới thiệu; tr.258–266 toàn tiếng Việt | `07b443fd` |
 | CPO_20 | `Tong Tap Van Hoc Viet Nam 08.pdf` | PDF scan | 854 / 501 | tr.321–621 văn xuôi chỉ có tiếng Việt | `1c0845a2` |
+| CPO_26 | `011.han.txt`, `011.viet.txt`, `012.han.txt`, `012.viet.txt` | TXT | 2 quyển / 324 cặp đoạn | – | (xem `nguon.md` trong gói) |
 
 | Bước | Công cụ / mô hình |
 |---|---|
@@ -47,13 +40,13 @@ tự từng bài: chữ Hán → PHIÊN ÂM → DỊCH NGHĨA → DỊCH THƠ (c
 | OCR chữ Hán | PaddleOCR-VL-1.6 (0,9B), cắt **từng dòng** trước khi nhận dạng; môi trường riêng (torch 2.14.1, transformers 5.24.0) |
 | OCR tiếng Việt | Qwen2.5-VL-3B-Instruct lượng tử 4-bit nf4 (bitsandbytes 0.50.2; torch 2.5.1, transformers 4.57.6) |
 | Dóng Hán – dịch âm | Tool Levenshtein của Lab + từ điển Lab; tra phồn thể bằng OpenCC 1.4.2 |
-| Dóng Hán – dịch nghĩa | BERTAlign tự cài lại, embedding BAAI/bge-m3 + "cầu nối âm" (trùng n-gram âm tiết giữa câu âm và câu dịch) |
+| Dóng Hán – dịch nghĩa | BERTAlign tự cài lại, embedding BAAI/bge-m3 + "cầu nối âm" (trùng n-gram âm tiết giữa câu âm và câu dịch; CPO_26 không có âm nên chỉ dùng embedding) |
 | Dóng Hán – dịch thơ | Aligner `tho`: số dòng bằng nhau thì 1-1 theo vị trí, ngược lại BERTAlign như trên |
 | Thư viện, phần cứng | Python 3.11.18, pandas 3.1.1, openpyxl 3.1.5; GPU NVIDIA RTX 3050 Laptop 6 GB |
 
 Lý do chọn: chữ Hán in thưa theo lưới, nhận dạng cả trang bị đọc theo cột nên phải cắt từng dòng; Qwen đọc tiếng Việt có
 dấu tốt hơn chữ Hán. Guideline gợi ý API CLC cho dịch nghĩa nhưng nhóm không được cấp API, nên dùng BERTAlign chạy cục bộ
-và đánh giá bằng bộ dóng tay. CPO_17 lấy từ web nên không qua OCR.
+và đánh giá bằng bộ dóng tay. CPO_17 và CPO_26 là văn bản sẵn có nên không qua OCR.
 
 [CẦN BỔ SUNG: nhóm quyết định có khai báo việc dùng trợ lý AI (Claude Code) trong phát triển mã hay không.]
 
@@ -62,8 +55,8 @@ và đánh giá bằng bộ dóng tay. CPO_17 lấy từ web nên không qua OCR
 | # | Bước | Nội dung chính và quyết định quan trọng |
 |---|---|---|
 | 1 | Trích trang | PDF → `pages/page_NNN.png`; giữ số trang PDF làm mã truy vết. |
-| 2 | OCR hai luồng | Hán bằng PaddleOCR-VL, Việt bằng Qwen, mỗi trang một lần; JSON thô **bất biến** (`03_ocr/raw/`), mọi sửa đổi lưu riêng. 16 trang chất lượng kém được OCR lại bằng Qwen. |
-| 3 | Dựng lớp OCR | `han.xml` (chỉ chữ Hán) và `vie.xml` (chỉ chữ Latin) + TXT từng trang; lọc theo hệ chữ, loại lời dẫn tiếng Anh do Qwen chèn; **sửa tay OCR** chỉ ghi thêm (`corrections.tsv`, có cột người sửa, ngày): CPO_18 25 dòng, CPO_20 13 dòng. |
+| 2 | OCR hai luồng | Hán bằng PaddleOCR-VL, Việt bằng Qwen, mỗi trang một lần; JSON thô **bất biến**, mọi sửa đổi lưu riêng. 16 trang chất lượng kém được OCR lại bằng Qwen. |
+| 3 | Dựng lớp OCR | `han.xml` (chỉ chữ Hán), `vie.xml` (chỉ chữ Latin) + TXT từng trang; lọc theo hệ chữ, loại lời dẫn tiếng Anh do Qwen chèn; **sửa tay OCR** chỉ ghi thêm (`corrections.tsv`, có cột người sửa, ngày): 38 dòng. |
 | 4 | Tách bài và tách lớp | Trộn hai luồng theo vị trí; mỗi khối Hán mở một bài; máy trạng thái theo tiêu đề mục (PHIÊN ÂM, DỊCH NGHĨA, DỊCH THƠ, CHÚ THÍCH, KHẢO DỊ; so khớp mờ vì OCR sai tiêu đề); thiếu tiêu đề thì suy ra theo thứ tự in; ghi đè theo bài có lý do trong config. |
 | 5 | Làm sạch | Bỏ tiêu đề chạy, số trang, chú thích, dòng ghi nguồn; mọi dòng bị bỏ ghi vào `*.dropped.tsv` kèm lý do. |
 | 6 | Tách câu | Hán theo dấu câu, thơ không chấm câu theo dòng; **âm tách theo cách tách của Hán** để dóng âm 1-1. |
@@ -71,41 +64,32 @@ và đánh giá bằng bộ dóng tay. CPO_17 lấy từ web nên không qua OCR
 | 8 | Xuất 4 cột | Mỗi hàng là **đoạn Hán nhỏ nhất chứa trọn bản dịch** của cả ba cặp (một câu Việt chỉ ở một hàng); dòng dịch lẻ: rác (chú thích, tên người dịch, dịch nghĩa lọt) bị bỏ và ghi `_orphans.tsv`, câu dịch thật gộp vào hàng kề. |
 | 9 | Kiểm tra | Cổng kiểm toán tách lớp, chấm theo bộ dóng tay, kiểm định dạng file nộp, bảng tự kiểm tra ngẫu nhiên. |
 
-CPO_17: trích HTML Wikisource (mỗi dòng thơ một câu Hán + một câu âm), dóng Hán–âm 1-1; file nộp do nhóm cung cấp, chỉ có
-cột Dịch âm.
+Nguồn văn bản đi nhánh ngắn: CPO_17 trích HTML Wikisource (mỗi dòng thơ một câu Hán + một câu âm), dóng Hán–âm 1-1.
+CPO_26: kiểm hai file Hán/Việt cùng số dòng và dòng trống cùng vị trí, mỗi cặp đoạn thành một "bài", tách câu bằng bộ
+tách câu của pipeline (bước 6), dóng Hán–nghĩa bằng BERTAlign trong từng đoạn (bước 7), rồi xuất như bước 8.
 
 ## 4. Kết quả đạt được
 
-| | CPO_17 | CPO_18 | CPO_19 | CPO_20 | Tổng |
-|---|---|---|---|---|---|
-| Trang xử lý | – | 311 | 820 | 501 | 1.632 |
-| Dòng OCR Hán / Việt (sau lọc) | – | 1.351 / 3.148 | 5.189 / 11.434 | 3.070 / 8.342 | 9.610 / 22.924 |
-| Số bài | – | 71 | 270 | 221 | 562 |
-| Câu Hán / âm / nghĩa / thơ | 477 / 477 / – / – | 1.178 / 1.196 / 1.168 / 8 | 3.712 / 3.745 / 3.443 / 849 | 2.453 / 2.243 / 1.570 / 1.793 | 7.820 / 7.661 / 6.181 / 2.650 |
-| Bead Hán–âm / nghĩa / thơ | 477 / – / – | 1.137 / 1.124 / 1.178 | 3.705 / 3.236 / 3.711 | 2.499 / 1.652 / 2.479 | |
-| **Hàng file nộp** | 477 | 1.081 | 3.041 | 1.544 | **6.143** |
-| Hàng gộp ≥ 2 câu Hán | 0 | 74 | 638 | 821 | 1.533 |
-| Ô có nội dung âm / nghĩa / thơ | 477 / 0 / 0 | 1.072 / 1.035 / 4 | 2.991 / 3.016 / 594 | 1.303 / 1.297 / 928 | 5.843 / 5.348 / 1.526 |
-| **Ô Việt có nội dung** | 477 | 2.111 | 6.601 | 3.528 | **12.717** |
+| | CPO_17 | CPO_18 | CPO_19 | CPO_20 | CPO_26 | Tổng |
+|---|---|---|---|---|---|---|
+| Trang / đoạn xử lý | – | 311 tr. | 820 tr. | 501 tr. | 324 đoạn | 1.632 tr. |
+| Dòng OCR Hán / Việt (sau lọc) | – | 1.351 / 3.148 | 5.189 / 11.434 | 3.070 / 8.342 | – | 9.610 / 22.924 |
+| Câu Hán / âm / nghĩa / thơ | 477 / 477 / – / – | 1.178 / 1.196 / 1.168 / 8 | 3.712 / 3.745 / 3.443 / 849 | 2.453 / 2.243 / 1.570 / 1.793 | 2.020 / – / 2.211 / – | 9.840 / 7.661 / 8.392 / 2.650 |
+| Bead Hán–âm / nghĩa / thơ | 477 / – / – | 1.137 / 1.124 / 1.178 | 3.705 / 3.236 / 3.711 | 2.499 / 1.652 / 2.479 | – / 1.960 / – | |
+| **Hàng file nộp** | 477 | 1.081 | 3.041 | 1.544 | 1.958 | **8.101** |
+| Ô có nội dung âm / nghĩa / thơ | 477 / 0 / 0 | 1.072 / 1.035 / 4 | 2.991 / 3.016 / 594 | 1.303 / 1.297 / 928 | 0 / 1.958 / 0 | 5.843 / 7.306 / 1.526 |
+| **Ô Việt có nội dung** | 477 | 2.111 | 6.601 | 3.528 | 1.958 | **14.675** |
 
-Ô trống: phần lớn do sách không có loại dịch đó (vd không có dịch thơ: CPO_19 2.434 hàng, CPO_20 609; 4 bài phú CPO_20 không
-có dịch nghĩa: 223 hàng); do câu Hán không có câu dịch (bead 1-0): âm 71, nghĩa 94, thơ 28 hàng ở CPO_18–20.
+Cả nhóm có **8.101 hàng** dóng hàng (đạt chỉ tiêu 8.000 cặp khi đếm mỗi hàng là một cặp) và **14.675 ô dịch** có nội dung
+(khi đếm mỗi cặp Hán – một loại dịch). Ô trống phần lớn do nguồn không có loại dịch đó (không có dịch thơ: CPO_19 2.434
+hàng, CPO_20 609; 4 bài phú CPO_20 không có dịch nghĩa: 223 hàng; CPO_26 chỉ có dịch nghĩa); số còn lại do câu Hán không
+có câu dịch (bead 1-0: âm 71, nghĩa 94, thơ 28 hàng ở CPO_18–20).
 
-**Theo thành viên, hai cách đếm cặp** (chỉ tiêu 2.000/người, 8.000/nhóm; Guideline chưa nói rõ cách đếm với file 4 cột):
-
-| Thành viên | Phạm vi | Theo hàng | Theo ô Việt có nội dung |
-|---|---|---|---|
-| tv1 | CPO_18 | 1.081 | 2.111 |
-| tv2 | CPO_19 tr.5–623 | 2.152 | 4.824 |
-| tv3 | CPO_19 tr.624–833 + CPO_17 | 889 + 477 = 1.366 | 2.254 |
-| tv4 | CPO_20 | 1.544 | 3.528 |
-| Nhóm | | 6.143 (chưa đạt 8.000) | 12.717 (đạt) |
-
-**Sản phẩm (thư mục nộp, mã đề tài CV6):** `BAO_CAO.pdf/.docx`; `CV6_CPO_18`–`CV6_CPO_20/` gồm `01_nguon/` (PDF gốc,
-`nguon.md`), `02_ocr_tho/han, viet/` (TXT OCR thô từng trang), `03_text_sach/` (`han.txt`, `viet_am.txt`,
-`viet_nghia.txt`, `viet_tho.txt`, `mapping.tsv` truy vết về dòng OCR), `04_dong_hang/` (`CPO_xx_parallel.tsv/.xlsx`,
-`_orphans.tsv`, `dich_am_lab/`); `CV6_CPO_17/` (nguồn web, không OCR) gồm `01_nguon/han, viet/` (HTML),
-`02_text_sach/`, `03_dong_hang/`; thư mục `TU_KIEM_TRA/`.
+**Sản phẩm (thư mục nộp):** `BAO_CAO.pdf/.docx`; `CV6_CPO_18`–`CV6_CPO_20/` gồm `01_nguon/` (PDF gốc, `nguon.md`),
+`02_ocr_tho/han, viet/` (TXT OCR thô từng trang), `03_text_sach/` (`han.txt`, `viet_am.txt`, `viet_nghia.txt`,
+`viet_tho.txt`, `mapping.tsv` truy vết về dòng OCR), `04_dong_hang/` (`CPO_xx_parallel.tsv/.xlsx`, `_orphans.tsv`,
+`dich_am_lab/`); `CV6_CPO_17/`, `CV6_CPO_26/` (nguồn văn bản, không OCR) gồm `01_nguon/han, viet/`, `02_text_sach/`,
+`03_dong_hang/`; thư mục `TU_KIEM_TRA/`.
 
 **Ví dụ (nguyên văn file nộp):**
 
@@ -119,15 +103,16 @@ có dịch nghĩa: 223 hàng); do câu Hán không có câu dịch (bead 1-0): �
 
 | Tiêu chí | Kết quả | Ghi chú |
 |---|---|---|
-| Hán–nghĩa theo bộ dóng tay (397 bead chuẩn, 3 work) | strict F1 **0,918**, row_acc 0,931 | baseline độ dài `length`: 0,740 / 0,792 |
-| Hán–thơ theo bộ dóng tay (336 bead, 33 bài có thơ) | strict F1 **0,957**, row_acc 0,948 | `length`: 0,804 / 0,797; CPO_19 1,000, CPO_20 0,924 |
+| Hán–nghĩa theo bộ dóng tay (397 bead chuẩn, CPO_18–20) | strict F1 **0,918**, row_acc 0,931 | baseline độ dài `length`: 0,740 / 0,792 |
+| Hán–thơ theo bộ dóng tay (336 bead, 33 bài có thơ) | strict F1 **0,957**, row_acc 0,948 | `length`: 0,804 / 0,797 |
 | Hán–âm: bead 1-1 có số chữ Hán = số âm tiết | CPO_17 99,8%, CPO_18 89,7%, CPO_19 94,8%, CPO_20 97,1% | |
 | Hán–âm: tool Lab, match_rate | CPO_19 0,926; CPO_20 0,547 | chạy ngày 26/11 trên dữ liệu trước vòng sửa cuối |
 | Cổng kiểm toán tách lớp (chữ sai luồng, mất dòng, rò rỉ lớp ≤ 1%, Hán–âm ±10% ≥ 0,85) | đạt cả CPO_18–20 | Hán–âm ±10%: 0,926 / 0,926 / 0,884 |
-| Định dạng file nộp (4 cột, tab, ô gộp, TSV = XLSX, câu Việt lặp) | đạt cả 4 tác phẩm | `scripts/export_check.py` |
-| Tự kiểm tra 100 hàng ngẫu nhiên mỗi tác phẩm (nhãn OK/OMISSION/ADDITION/MISSING; tỉ lệ lỗi = cặp lỗi / cặp kiểm hợp lệ) | **chưa có**: bảng đã tạo, thành viên chưa điền | [CẦN BỔ SUNG: tỉ lệ lỗi từng cột sau khi điền] |
+| CPO_26 Hán–nghĩa | 1.674/1.960 bead 1-1; chưa có bộ dóng tay | mẫu 12 bead ngẫu nhiên đều đúng |
+| Định dạng file nộp (4 cột, tab, ô gộp, TSV = XLSX, câu Việt lặp) | đạt cả 5 tác phẩm | `scripts/export_check.py` |
+| Tự kiểm tra 100 hàng ngẫu nhiên mỗi tác phẩm (nhãn OK/OMISSION/ADDITION/MISSING; tỉ lệ lỗi = cặp lỗi / cặp kiểm hợp lệ) | **chưa có**: bảng đã tạo, chưa điền | [CẦN BỔ SUNG: tỉ lệ lỗi từng cột sau khi điền] |
 
-Bộ dóng tay gồm 50 trang đầu mỗi tác phẩm CPO_18–20 do thành viên dóng; cách chấm: chiếu bộ chuẩn lên ID câu của pipeline,
+Bộ dóng tay gồm 50 trang đầu mỗi tác phẩm CPO_18–20 do nhóm dóng; cách chấm: chiếu bộ chuẩn lên ID câu của pipeline,
 strict F1 = bead trùng khít, row_acc = tỉ lệ câu Hán nhận đúng tập câu dịch. **Bộ chuẩn đã được dùng trong lúc phát triển**
 (chọn tham số, phát hiện lỗi), nên số liệu có thể lạc quan so với phần còn lại của sách.
 
@@ -142,13 +127,15 @@ strict F1 = bead trùng khít, row_acc = tỉ lệ câu Hán nhận đúng tập
 
 ## 6. Kết luận và hướng phát triển
 
-**Đã hoàn thành:** pipeline tái lập được từ PDF tới file nộp; 1.632 trang, 7.820 câu Hán; file 4 cột cho 4 tác phẩm (6.143
-hàng, 12.717 ô Việt có nội dung), đạt các kiểm tra định dạng; dịch nghĩa và dịch thơ vượt rõ baseline trên bộ dóng tay.
+**Đã hoàn thành:** pipeline tái lập được từ PDF tới file nộp (1.632 trang scan) và nhánh cho nguồn văn bản sẵn có; 9.840
+câu Hán; file 4 cột cho 5 tác phẩm với 8.101 hàng và 14.675 ô dịch có nội dung, đạt các kiểm tra định dạng; dịch nghĩa và
+dịch thơ vượt rõ baseline trên bộ dóng tay.
 
 **Hạn chế:** OCR chưa được sửa tay toàn bộ (mới sửa các trang nặng nhất); rò rỉ lớp còn lại (chú thích, dòng âm trong
-nghĩa ở vài bài); ô âm trống ở CPO_20 chưa xác minh với ảnh; đếm theo hàng chưa đạt 8.000 cặp, đang chờ giảng viên trả lời
-về định dạng 4 cột và cách đếm cặp; tự kiểm tra chưa có kết quả; số liệu tool Lab tính trên dữ liệu trước vòng sửa cuối;
-CPO_17 chỉ có dịch âm.
+nghĩa ở vài bài); ô âm trống ở CPO_20 chưa xác minh với ảnh; CPO_26 chưa có bộ dóng tay để chấm; tự kiểm tra chưa có kết
+quả; đang chờ giảng viên trả lời về định dạng 4 cột và cách đếm cặp; số liệu tool Lab tính trên dữ liệu trước vòng sửa
+cuối; CPO_17 chỉ có dịch âm.
 
-**Hướng phát triển:** bộ dóng tay ở nửa sau mỗi sách để đánh giá khách quan; giao diện hiệu đính OCR và dóng hàng; bỏ phiếu
-giữa nhiều engine OCR; bổ sung dịch nghĩa/dịch thơ (bản diễn Nôm) cho CPO_17; chạy lại tool Lab trên dữ liệu cuối.
+**Hướng phát triển:** bộ dóng tay ở nửa sau mỗi sách và cho CPO_26 để đánh giá khách quan; giao diện hiệu đính OCR và dóng
+hàng; bỏ phiếu giữa nhiều engine OCR; bổ sung dịch nghĩa/dịch thơ (bản diễn Nôm) cho CPO_17; chạy lại tool Lab trên dữ
+liệu cuối.

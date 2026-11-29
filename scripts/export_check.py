@@ -37,7 +37,7 @@ from src.common.corpus import DataLayout  # noqa: E402
 
 log = logging.getLogger("export_check")
 
-WORKS = ("CPO_18", "CPO_19", "CPO_20")
+WORKS = ("CPO_18", "CPO_19", "CPO_20", "CPO_26")   # có 06_alignment trong repo (CPO_26: TXT đã dóng theo đoạn)
 FILE_WORKS = ("CPO_17",)                       # chỉ có file xuất, không có dóng trong repo
 HEADER4 = ["Hán", "Dịch âm", "Dịch nghĩa", "Dịch thơ"]
 # (thành viên, work, trang đầu, trang cuối) theo phân công OCR/duyệt của nhóm

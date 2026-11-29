@@ -1,6 +1,6 @@
 {
- "generated_at": "2026-11-28T20:23:42+00:00",
- "git_head": "9887be7",
+ "generated_at": "2026-11-29T08:50:02+00:00",
+ "git_head": "fe399b6",
  "works": {
   "CPO_17": {
    "source": {
@@ -90,7 +90,7 @@
   "CPO_18": {
    "source": {
     "title": "Sưu tầm và khảo luận tác phẩm chữ Hán của người Việt Nam trước thế kỷ X (Trần Nghĩa)",
-    "package_dir": "CPO_18_TacPhamChuHanCuaNguoiVietNamTruocTheKyX",
+    "package_dir": "CV6_CPO_18",
     "format": "PDF scan",
     "file": "01_sources/CPO18.pdf",
     "sha256": "02097c62708a086d9c83e3ca404e3fef187c217e9efb6a40e3586612e2233396",
@@ -275,7 +275,7 @@
   "CPO_19": {
    "source": {
     "title": "Ngô Thì Nhậm Toàn Tập - Tập III",
-    "package_dir": "CPO_19_NgoThiNhamToanTap3",
+    "package_dir": "CV6_CPO_19",
     "format": "PDF scan",
     "file": "01_sources/NgoThiNhamToanTap3_LamGiang.pdf",
     "sha256": "07b443fda96ca3f3491f0fc7031bbeeca428f9127228167f620dd0513c2501a0",
@@ -471,7 +471,7 @@
   "CPO_20": {
    "source": {
     "title": "Tổng Tập Văn học Việt Nam - Tập 8 (Thơ văn Phan Huy Ích)",
-    "package_dir": "CPO_20_TongTapVanHocVietNamTap8",
+    "package_dir": "CV6_CPO_20",
     "format": "PDF scan",
     "file": "01_sources/Tong Tap Van Hoc Viet Nam 08.pdf",
     "sha256": "1c0845a265f70364d80c892a22638de8a7415a57ee9b4213fcf6bda053472cfc",
@@ -668,6 +668,118 @@
      "file_date": "2026-11-26"
     }
    }
+  },
+  "CPO_26": {
+   "source": {
+    "title": "Cựu Đường thư, quyển 11–12: 卷十一·本紀第十一 代宗 (Bản kỷ đệ thập nhất – Đại Tông), 卷十二·本紀第十二 德宗上 (Bản kỷ đệ thập nhị – Đức Tông thượng)",
+    "package_dir": "CV6_CPO_26",
+    "format": "TXT Hán–Việt đã dóng theo đoạn",
+    "files": [
+     {
+      "path": "01_source/han/011.han.txt",
+      "sha256": "5985a5cff555e704d6092fa3a94b3d53ab14742e7a72bd26cd125e3029ebf44b",
+      "bytes": 71803,
+      "paragraphs": 217
+     },
+     {
+      "path": "01_source/viet/011.viet.txt",
+      "sha256": "a2dba7b1f5d5eb9cf19c2ae6ddf01780345cb158e8c9328d6491e8e7ae5e9737",
+      "bytes": 144506,
+      "paragraphs": 217
+     },
+     {
+      "path": "01_source/han/012.han.txt",
+      "sha256": "a54113a651994668f95aa43491507fc13bb44f16835be7c2a3980f29727aae75",
+      "bytes": 63063,
+      "paragraphs": 107
+     },
+     {
+      "path": "01_source/viet/012.viet.txt",
+      "sha256": "1e67ee0733f7a43d2a82672b87086b7d6fbaf04ba314058ca54d731edfdd9b56",
+      "bytes": 124938,
+      "paragraphs": 107
+     }
+    ],
+    "paragraph_pairs": 324,
+    "books": [
+     "011",
+     "012"
+    ],
+    "ingested_at": "2026-11-29T08:40:34+00:00"
+   },
+   "export": {
+    "files": {
+     "xlsx": "E:/Projects/han-viet-corpus/data/CPO_26/07_export/CPO_26_parallel.xlsx",
+     "tsv": "E:/Projects/han-viet-corpus/data/CPO_26/07_export/CPO_26_parallel.tsv",
+     "errors": [],
+     "rows": 1958,
+     "cells_with_tab_or_newline": 0,
+     "empty_han_rows": 0,
+     "tsv_equals_xlsx": true,
+     "filled": {
+      "Dịch âm": 0,
+      "Dịch nghĩa": 1958,
+      "Dịch thơ": 0
+     },
+     "viet_text_repeated_in_rows": {
+      "Dịch âm": 0,
+      "Dịch nghĩa": 2,
+      "Dịch thơ": 0
+     }
+    },
+    "rebuilt_equals_file": true,
+    "orphans": {
+     "nghia:merged_prev:translation": 2
+    },
+    "rows": 1958,
+    "multi_han_rows": 62,
+    "han_sentences": 2020,
+    "filled": {
+     "am": 0,
+     "nghia": 1958,
+     "tho": 0
+    },
+    "empty": {
+     "am": {
+      "no_alignment": 1958
+     },
+     "nghia": {},
+     "tho": {
+      "no_alignment": 1958
+     }
+    },
+    "viet_cells": 1958,
+    "members": {
+     "?": {
+      "rows": 1958,
+      "multi_han_rows": 62,
+      "filled": {
+       "nghia": 1958
+      },
+      "viet_cells": 1958
+     }
+    }
+   },
+   "segmentation": {
+    "documents": 0,
+    "sentences": {
+     "han": 2020,
+     "nghia": 2211
+    },
+    "dropped": {}
+   },
+   "alignment": {
+    "han-nghia": {
+     "beads": 1960,
+     "kinds": {
+      "1-1": 1674,
+      "1-n": 222,
+      "n-1": 62,
+      "0-1": 2
+     },
+     "low_score": 1020
+    }
+   }
   }
  },
  "targets": {
@@ -675,6 +787,18 @@
   "group": 8000
  },
  "members": {
+  "?": {
+   "works": [
+    "CPO_26"
+   ],
+   "rows": 1958,
+   "viet_cells": 1958,
+   "filled": {
+    "nghia": 1958
+   },
+   "meets_target_rows": false,
+   "meets_target_cells": false
+  },
   "tv1": {
    "works": [
     "CPO_18"
@@ -765,16 +889,16 @@
   ]
  ],
  "totals": {
-  "rows": 6143,
-  "viet_cells": 12717,
+  "rows": 8101,
+  "viet_cells": 14675,
   "filled": {
    "am": 5843,
-   "nghia": 5348,
+   "nghia": 7306,
    "tho": 1526
   },
-  "han_sentences": 7820,
+  "han_sentences": 9840,
   "pages_processed": 1632,
-  "meets_group_rows": false,
+  "meets_group_rows": true,
   "meets_group_cells": true
  },
  "evaluation": {
@@ -889,6 +1013,12 @@
    "labels": {
     "KHONG_CO": 68
    },
+   "status": "chưa có (người kiểm chưa điền)"
+  },
+  "CPO_26_self_check.xlsx": {
+   "rows": 100,
+   "rows_with_reviewer_label": 0,
+   "labels": {},
    "status": "chưa có (người kiểm chưa điền)"
   }
  },

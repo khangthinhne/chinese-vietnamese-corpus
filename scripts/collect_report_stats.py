@@ -41,8 +41,9 @@ from export_check import MEMBERS, check_files, member_of, rows_from_file  # noqa
 from src.alignment.aligners import han_chars, vi_syllables  # noqa: E402
 from src.alignment.serialization import read_alignments  # noqa: E402
 
-WORKS = ("CPO_17", "CPO_18", "CPO_19", "CPO_20")
-PIPELINE_WORKS = ("CPO_18", "CPO_19", "CPO_20")
+WORKS = ("CPO_17", "CPO_18", "CPO_19", "CPO_20", "CPO_26")
+PIPELINE_WORKS = ("CPO_18", "CPO_19", "CPO_20", "CPO_26")   # có 06_alignment (CPO_26 không qua OCR/tách lớp)
+OCR_WORKS = ("CPO_18", "CPO_19", "CPO_20")
 LAYERS = ("han", "am", "nghia", "tho")
 PAIRS = ("han-am", "han-nghia", "han-tho")
 TARGET_PER_MEMBER = 2000                       # docs/guideline_summary.md mục 1 (tài liệu PDF scan cần OCR)
@@ -86,6 +87,11 @@ def source_info(root: Path, w: str) -> dict:
     meta = json.loads((root / w / "02_extraction" / "metadata.json").read_text(encoding="utf-8"))
     cfg = load_config(w)
     common = cfg.get("common", {})
+    if w == "CPO_26":
+        ing = meta["layers"]["ingest"]
+        return {"title": common.get("work_title"), "package_dir": common.get("package_dir"),
+                "format": "TXT Hán–Việt đã dóng theo đoạn", "files": ing["files"],
+                "paragraph_pairs": ing["paragraph_pairs"], "books": ["011", "012"], "ingested_at": ing.get("run_at")}
     if w == "CPO_17":
         han = meta["layers"]["han"]
         html = (root / w / "01_sources" / "han.html").read_text(encoding="utf-8")
@@ -228,7 +234,7 @@ def eval_info(root: Path, work_dir: Path) -> dict:
     py = sys.executable
     work_dir.mkdir(parents=True, exist_ok=True)
     base = work_dir / "baseline"
-    for w in PIPELINE_WORKS:                     # bản sao tối thiểu để dóng lại bằng length
+    for w in OCR_WORKS:                          # bản sao tối thiểu để dóng lại bằng length (chỉ work có bộ chuẩn)
         dst = base / w
         if dst.exists():
             shutil.rmtree(dst)
@@ -262,7 +268,7 @@ def eval_info(root: Path, work_dir: Path) -> dict:
         res["gold_files"] = {w: v["files"] for w, v in d["gold_projection"].items()}
         out[pair] = res
     audit = {}
-    for w in PIPELINE_WORKS:
+    for w in OCR_WORKS:
         j = work_dir / f"audit_{w}.json"
         r = run([py, "scripts/audit_segmentation.py", "--work-id", w, "--data-root", str(root), "--json", str(j)])
         d = json.loads(j.read_text(encoding="utf-8"))
@@ -335,7 +341,7 @@ def main(argv=None) -> int:
                  "works": {}, "targets": {"per_member": TARGET_PER_MEMBER, "group": TARGET_GROUP}}
     for w in WORKS:
         info = {"source": source_info(root, w), "export": export_info(root, w)}
-        if w in PIPELINE_WORKS:
+        if w in OCR_WORKS:
             info["ocr"] = ocr_info(root, w)
         info["segmentation"] = seg_info(root, w)
         info["alignment"] = align_info(root, w)

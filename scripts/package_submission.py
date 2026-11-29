@@ -37,7 +37,8 @@ sys.path.insert(0, str(REPO / "scripts"))
 
 from export_check import check_files  # noqa: E402
 
-WORKS = ("CPO_17", "CPO_18", "CPO_19", "CPO_20")
+WORKS = ("CPO_17", "CPO_18", "CPO_19", "CPO_20", "CPO_26")
+TEXT_WORKS = ("CPO_17", "CPO_26")              # nguồn văn bản, không OCR: không có 02_ocr_tho, thư mục sau lùi một số
 TOPIC = "CV6"                                   # mã đề tài
 FORBIDDEN = re.compile(r"[A-Za-z]:\\\\?(?:Users|Projects|claude_scratch)|KIMHANNOM|HF_TOKEN|hf_[A-Za-z0-9]{20,}|"
                        r"api[_-]?key|/c/Users/", re.IGNORECASE)
@@ -65,6 +66,17 @@ def work_meta(w: str) -> dict:
 
 def nguon_md(w: str, info: dict, with_pdf: bool) -> str:
     meta = info["meta"]["layers"]
+    if w == "CPO_26":
+        ing = meta["ingest"]
+        files = "\n".join(f"  - `{f['path'].split('/', 1)[1]}` ({f['bytes']} byte, {f.get('paragraphs')} đoạn), "
+                          f"SHA-256 `{f['sha256']}`" for f in ing["files"])
+        return (f"# Nguồn CPO_26 – {info['title']}\n\n"
+                "- Văn bản chữ Hán và bản dịch tiếng Việt dạng TXT, đã dóng theo đoạn (dòng i file Hán ↔ dòng i file Việt).\n"
+                "- `han/011.han.txt`, `viet/011.viet.txt`: 卷十一·本紀第十一 代宗 (Quyển 011 – Bản kỷ đệ thập nhất – Đại Tông)\n"
+                "- `han/012.han.txt`, `viet/012.viet.txt`: 卷十二·本紀第十二 德宗上 (Quyển 012 – Bản kỷ đệ thập nhị – "
+                "Đức Tông thượng)\n"
+                f"- Tệp:\n{files}\n"
+                f"- Số cặp đoạn: {ing['paragraph_pairs']}; không OCR.\n")
     if w == "CPO_17":
         src = meta["han"]["source"]
         return ("# Nguồn CPO_17 – Chinh phụ ngâm\n\n"
@@ -96,7 +108,12 @@ def build_tree(root: Path, with_pdf: bool) -> list[str]:
         data = REPO / "data" / w
         src_dir = base / "01_nguon"
         src_dir.mkdir(parents=True)
-        if w == "CPO_17":
+        if w == "CPO_26":
+            for sub, pat in (("han", "*.han.txt"), ("viet", "*.viet.txt")):
+                (src_dir / sub).mkdir()
+                for f in sorted((data / "01_source" / sub).glob(pat)):
+                    shutil.copy2(f, src_dir / sub / f.name)
+        elif w == "CPO_17":
             # web: 01_nguon/han/han.html, 01_nguon/viet/viet.html; không OCR nên không có 02_ocr_tho
             for sub, name in (("han", "han.html"), ("viet", "viet.html")):
                 (src_dir / sub).mkdir()
@@ -112,7 +129,7 @@ def build_tree(root: Path, with_pdf: bool) -> list[str]:
             pdf = REPO / "data" / w / info["meta"]["layers"]["pages"]["source"]["path"]
             shutil.copy2(pdf, src_dir / pdf.name)
         (src_dir / "nguon.md").write_text(nguon_md(w, info, with_pdf), encoding="utf-8")
-        if w != "CPO_17":
+        if w not in TEXT_WORKS:
             ocr = base / "02_ocr_tho"
             keep = parse_pages(info["pages"])
             for src_layer, dst_layer in (("han", "han"), ("vie", "viet")):
@@ -122,7 +139,7 @@ def build_tree(root: Path, with_pdf: bool) -> list[str]:
                     if f.stem.isdigit() and int(f.stem) in keep:
                         shutil.copy2(f, d / f.name)
         # CPO_17 không có bước OCR: các thư mục sau lùi một số (02_text_sach, 03_dong_hang)
-        n_text, n_align = ("02", "03") if w == "CPO_17" else ("03", "04")
+        n_text, n_align = ("02", "03") if w in TEXT_WORKS else ("03", "04")
         clean = base / f"{n_text}_text_sach"
         shutil.copytree(data / "05_cleaning" / "text", clean)
         out = base / f"{n_align}_dong_hang"

@@ -70,6 +70,14 @@ Cả 3 work đạt cổng 1–3 (`scripts/audit_segmentation.py`):
 - **Chờ người dùng:** `data/CPO_17/01_sources/viet.html` (chưa có trong repo); có rồi thì chạy lại script đóng gói.
 - `common.work_title` trong config giữ tên đầy đủ của tác phẩm; `common.package_dir` = `CV6_CPO_xx`.
 
+## CPO_26 và báo cáo theo nhóm (2026-11-29)
+- CPO_26: Cựu Đường thư 卷十一·本紀第十一 代宗, 卷十二·本紀第十二 德宗上; TXT Hán–Việt đã dóng theo đoạn ở
+  `data/CPO_26/01_source/`. Nạp bằng `scripts/ingest_parallel_text.py`, dóng Hán–nghĩa bertalign bge-m3 (không cầu
+  nối âm), xuất `CPO_26_parallel` 1.958 hàng. Nguồn/người dịch chưa ghi: `[CẦN BỔ SUNG]` trong báo cáo.
+- Tổng nhóm: 8.101 hàng (đạt 8.000 khi đếm theo hàng), 14.675 ô dịch có nội dung.
+- Báo cáo viết theo nhóm (không chia theo thành viên); gói `submission/` có `CV6_CPO_26`
+  (01_nguon/han, viet TXT; 02_text_sach; 03_dong_hang); zip `dist/CV6_submission_20261129.zip` 187,8 MB.
+
 ## Báo cáo và gói nộp (2026-11-29)
 - Báo cáo: nguồn `docs/report/BAO_CAO.md`, dựng `python scripts/build_report.py` (Word COM) -> `dist/report/BAO_CAO.pdf`
   (4 trang) + `.docx`. Số liệu: `reports/report_stats.json` (`scripts/collect_report_stats.py --eval`); đối chiếu nguồn:

@@ -11,8 +11,7 @@ khoá JSON viết dạng `works.CPO_18.export.rows`.
 
 | Mục báo cáo | Số liệu | Nguồn |
 |---|---|---|
-| Trang đầu | mã tv và phạm vi | `docs/ocr_assignment.md` mục 1; `scripts/export_check.py` `MEMBERS` |
-| Trang đầu | người dóng tay bộ chuẩn | `eval/gold/README.md` (Nguyễn Minh Quân, Đạt, Nguyễn Thị Yến Nhi) |
+| Trang đầu | mã đề tài CV6 | quyết định người dùng 2026-11-29 (`docs/STATUS.md`); báo cáo viết theo nhóm, không chia theo thành viên |
 | 1, 2 | tên tác phẩm | `configs/<W>.json` `common.work_title`; CPO_18 theo trang bìa PDF (trang 1); CPO_17 `<title>` của `data/CPO_17/01_sources/han.html` |
 | 1, 2 | tổng trang PDF 565 / 850 / 854, SHA-256 | `works.<W>.source.total_pages`, `.sha256` (← `data/<W>/02_extraction/metadata.json` `layers.pages`) |
 | 1, 2 | trang xử lý 311 / 820 / 501, phạm vi | `works.<W>.source.pages_processed`, `.pages_spec` (← `configs/<W>.json` `common.pages`) |
@@ -28,7 +27,9 @@ khoá JSON viết dạng `works.CPO_18.export.rows`.
 | 4 | câu theo lớp | `works.<W>.segmentation.sentences` (← `05_cleaning/<lớp>.xml`) |
 | 4 | bead mỗi cặp | `works.<W>.alignment.<cặp>.beads`, `.kinds` (← `06_alignment/<cặp>.xml`) |
 | 4 | hàng, hàng gộp, ô có nội dung, ô trống theo nguyên nhân | `works.<W>.export.rows`, `.multi_han_rows`, `.filled`, `.empty` (← `data/<W>/07_export/<W>_parallel.xlsx`; CPO_18–20 dựng lại từ `06_alignment` và so khớp với file: `export.rebuilt_equals_file` = true) |
-| 4 | theo thành viên, hai cách đếm | `members.<tv>.rows`, `.viet_cells`; tổng `totals.rows` 6.143, `totals.viet_cells` 12.717; chỉ tiêu `targets` (← `docs/guideline_summary.md` mục 1) |
+| 4 | tổng nhóm, hai cách đếm | `totals.rows` 8.101, `totals.viet_cells` 14.675, `totals.han_sentences` 9.840, `totals.filled`; chỉ tiêu `targets` (← `docs/guideline_summary.md` mục 1) |
+| 1, 2, 4 | CPO_26: tên quyển, tệp, 324 cặp đoạn, câu, bead, hàng | tên quyển do người dùng cung cấp (configs/CPO_26.json `work_title`); `works.CPO_26.source` (← `data/CPO_26/02_extraction/metadata.json` `layers.ingest`, `scripts/ingest_parallel_text.py`); `works.CPO_26.segmentation.sentences`, `.alignment.han-nghia`, `.export` |
+| 5 | CPO_26 mẫu 12 bead đúng | rà tay trong phiên làm việc 2026-11-29 (seed 26), không lưu bảng |
 | 4 | ví dụ | `data/CPO_19/07_export/CPO_19_parallel.xlsx`, `data/CPO_18/07_export/CPO_18_parallel.xlsx`; ID theo `scripts/export_check.py` `row_ids` (`<W>.<trang>.<thứ tự hàng trong trang>`) |
 | 5 | strict F1 / row_acc hiện tại và baseline `length` | `evaluation.han-nghia`, `evaluation.han-tho` (`scripts/eval_han_nghia.py --gold`; baseline dóng lại bằng `--method length` trên bản sao trong `--work-dir`) |
 | 5 | CPO_19 1,000 / CPO_20 0,924 (han-tho theo work) | `reports/han_tho_20261129.md` mục 9 (chạy `eval_han_nghia.py --pair han-tho --work-id <W>`) |
