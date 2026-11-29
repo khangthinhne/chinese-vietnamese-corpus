@@ -61,19 +61,14 @@ Cả 3 work đạt cổng 1–3 (`scripts/audit_segmentation.py`):
 | CPO_19 | 0,874 | 3519 | |
 | CPO_20 | 0,865 | 2058 | |
 
-## Tên gói nộp và file dóng hàng (người dùng chốt quy ước 2026-11-29; tên do Claude chọn, CHỜ người dùng sửa nếu sai)
-- Mã đề tài = mã tác phẩm. File dóng hàng: `<W>_parallel.tsv` và `<W>_parallel.xlsx` (mặc định của `export --pair
-  han-viet`). Thư mục gói: `<W>_<TenTacPham>` (không dấu, PascalCase, theo trang bìa / tên nguồn); ghi ở
-  `configs/<W>.json` -> `common.package_dir` (và `common.work_title`).
-
-| Mã | Thư mục gói | Nguồn tên |
-|---|---|---|
-| CPO_17 | `CPO_17_ChinhPhuNgam` | người dùng cho (không có trong repo) |
-| CPO_18 | `CPO_18_TacPhamChuHanCuaNguoiVietNamTruocTheKyX` | trang bìa: Trần Nghĩa, "Sưu tầm và khảo luận tác phẩm chữ Hán của người Việt Nam trước thế kỷ X" (bỏ phần "Sưu tầm và khảo luận") |
-| CPO_19 | `CPO_19_NgoThiNhamToanTap3` | tên nguồn `NgoThiNhamToanTap3_LamGiang.pdf`, "Ngô Thì Nhậm Toàn Tập - Tập III" |
-| CPO_20 | `CPO_20_TongTapVanHocVietNamTap8` | tên nguồn "Tong Tap Van Hoc Viet Nam 08"; phương án khác theo nội dung: `ThoVanPhanHuyIch` |
-
-`BAO_CAO.md` của gói chưa có (script đóng gói chưa viết); script sẽ lấy tên từ `common.package_dir`.
+## Tên gói nộp và file dóng hàng (người dùng chốt 2026-11-29)
+- Mã đề tài `CV6`; thư mục mỗi tác phẩm `CV6_CPO_xx` (xx = 17..20); file dóng hàng `CPO_xx_parallel.tsv/.xlsx`.
+- `python scripts/package_submission.py` dựng thư mục `submission/` (gitignore, có PDF > 100 MB) và
+  `dist/CV6_submission_<ngày>.zip`. CPO_18–20: `01_nguon/` PDF gốc, `02_ocr_tho/han, viet/` từ
+  `03_ocr/ocr_raw_text`, `03_text_sach/` từ `05_cleaning/text`, `04_dong_hang/` từ `07_export`. CPO_17 (web, không
+  OCR): `01_nguon/han/han.html`, `01_nguon/viet/viet.html`, `02_text_sach/`, `03_dong_hang/`.
+- **Chờ người dùng:** `data/CPO_17/01_sources/viet.html` (chưa có trong repo); có rồi thì chạy lại script đóng gói.
+- `common.work_title` trong config giữ tên đầy đủ của tác phẩm; `common.package_dir` = `CV6_CPO_xx`.
 
 ## Báo cáo và gói nộp (2026-11-29)
 - Báo cáo: nguồn `docs/report/BAO_CAO.md`, dựng `python scripts/build_report.py` (Word COM) -> `dist/report/BAO_CAO.pdf`

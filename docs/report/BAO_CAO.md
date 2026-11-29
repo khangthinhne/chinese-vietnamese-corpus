@@ -101,10 +101,11 @@ có dịch nghĩa: 223 hàng); do câu Hán không có câu dịch (bead 1-0): �
 | tv4 | CPO_20 | 1.544 | 3.528 |
 | Nhóm | | 6.143 (chưa đạt 8.000) | 12.717 (đạt) |
 
-**Sản phẩm (gói zip):** `BAO_CAO.pdf/.docx`; mỗi tác phẩm một thư mục `<Mã>_<TênTácPhẩm>/` gồm `01_nguon/`,
-`02_ocr_tho/han, viet/` (TXT từng trang), `03_text_sach/` (`han.txt`, `viet_am.txt`, `viet_nghia.txt`, `viet_tho.txt`,
-`mapping.tsv` truy vết về dòng OCR), `04_dong_hang/` (`<Mã>_parallel.tsv/.xlsx`, `_orphans.tsv`, `dich_am_lab/`); thư mục
-`TU_KIEM_TRA/`.
+**Sản phẩm (thư mục nộp, mã đề tài CV6):** `BAO_CAO.pdf/.docx`; `CV6_CPO_18`–`CV6_CPO_20/` gồm `01_nguon/` (PDF gốc,
+`nguon.md`), `02_ocr_tho/han, viet/` (TXT OCR thô từng trang), `03_text_sach/` (`han.txt`, `viet_am.txt`,
+`viet_nghia.txt`, `viet_tho.txt`, `mapping.tsv` truy vết về dòng OCR), `04_dong_hang/` (`CPO_xx_parallel.tsv/.xlsx`,
+`_orphans.tsv`, `dich_am_lab/`); `CV6_CPO_17/` (nguồn web, không OCR) gồm `01_nguon/han, viet/` (HTML),
+`02_text_sach/`, `03_dong_hang/`; thư mục `TU_KIEM_TRA/`.
 
 **Ví dụ (nguyên văn file nộp):**
 

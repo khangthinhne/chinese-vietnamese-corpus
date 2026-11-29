@@ -1,15 +1,18 @@
-"""Đóng gói bài nộp -> dist/HanViet_submission_<YYYYMMDD>.zip (cấu trúc theo docs/guideline_summary.md mục 2).
+"""Đóng gói bài nộp -> thư mục submission/ (gitignore) + dist/<name>.zip (cấu trúc theo docs/guideline_summary.md mục 2).
 
     python scripts/build_report.py                      # trước: dist/report/BAO_CAO.pdf + .docx
-    python scripts/package_submission.py [--name HanViet_submission_20261129] [--no-pdf] [--max-mb 300]
+    python scripts/package_submission.py [--name CV6_submission_20261129] [--no-pdf] [--max-mb 300]
 
-Gói:
+Gói (<MA_DE_TAI> = CV6, quyết định người dùng 2026-11-29):
     BAO_CAO.pdf, BAO_CAO.docx
-    <W>_<TenTacPham>/                 (configs/<W>.json common.package_dir; CPO_17_ChinhPhuNgam)
-        01_nguon/                     PDF gốc (CPO_17: han.html) + nguon.md (tệp, số trang, SHA-256, nguồn)
-        02_ocr_tho/han/, viet/        TXT OCR thô từng trang NNNN.txt, chỉ các trang trong phạm vi xử lý
-        03_text_sach/                 han.txt, viet_am.txt, viet_nghia.txt, viet_tho.txt, mapping.tsv
-        04_dong_hang/                 <W>_parallel.tsv/.xlsx, <W>_parallel_orphans.tsv; dich_am_lab/ (tool Lab, nếu có)
+    CV6_CPO_18 .. CV6_CPO_20/
+        01_nguon/                     PDF gốc + nguon.md (tệp, số trang, SHA-256, phạm vi)
+        02_ocr_tho/han/, viet/        TXT OCR thô từng trang NNNN.txt (03_ocr/ocr_raw_text/han, vie), trang trong phạm vi
+        03_text_sach/                 05_cleaning/text: han.txt, viet_am.txt, viet_nghia.txt, viet_tho.txt, mapping.tsv
+        04_dong_hang/                 07_export: <W>_parallel.tsv/.xlsx, <W>_parallel_orphans.tsv; dich_am_lab/ (nếu có)
+    CV6_CPO_17/                       (nguồn web, không OCR: bỏ 02_ocr_tho, các thư mục sau lùi một số)
+        01_nguon/han/han.html, 01_nguon/viet/viet.html (+ nguon.md)
+        02_text_sach/, 03_dong_hang/
     TU_KIEM_TRA/                      reports/self_check/*.xlsx
 Nếu zip > --max-mb: đóng gói lại không kèm PDF (01_nguon/ chỉ còn nguon.md). Sau khi đóng gói: giải nén vào thư mục tạm,
 kiểm file dóng hàng (scripts/export_check.check_files), tìm chuỗi nhạy cảm (đường dẫn máy, token) trong file văn bản
@@ -35,6 +38,7 @@ sys.path.insert(0, str(REPO / "scripts"))
 from export_check import check_files  # noqa: E402
 
 WORKS = ("CPO_17", "CPO_18", "CPO_19", "CPO_20")
+TOPIC = "CV6"                                   # mã đề tài
 FORBIDDEN = re.compile(r"[A-Za-z]:\\\\?(?:Users|Projects|claude_scratch)|KIMHANNOM|HF_TOKEN|hf_[A-Za-z0-9]{20,}|"
                        r"api[_-]?key|/c/Users/", re.IGNORECASE)
 TEXT_EXT = {".txt", ".tsv", ".md", ".json", ".html", ".csv", ".xml"}
@@ -65,7 +69,8 @@ def nguon_md(w: str, info: dict, with_pdf: bool) -> str:
         src = meta["han"]["source"]
         return ("# Nguồn CPO_17 – Chinh phụ ngâm\n\n"
                 "- Nguồn: Wikisource tiếng Việt, https://vi.wikisource.org/w/index.php?title=Chinh_phụ_ngâm&oldid=119129\n"
-                f"- Tệp: `han.html` ({src['bytes']} byte), SHA-256 `{src['sha256']}`\n"
+                f"- `han/han.html` ({src['bytes']} byte), SHA-256 `{src['sha256']}` (chữ Hán + phiên âm)\n"
+                "- `viet/viet.html`: bản dịch tiếng Việt (do nhóm cung cấp)\n"
                 f"- Trích xuất (Hán + phiên âm): {meta['han'].get('run_at')}; ngày tải trang: chưa ghi nhận\n"
                 "- Định dạng: HTML, không OCR.\n")
     src = meta["pages"]["source"]
@@ -87,22 +92,28 @@ def build_tree(root: Path, with_pdf: bool) -> list[str]:
         shutil.copy2(rep / name, root / name)
     for w in WORKS:
         info = work_meta(w)
-        base = root / info["package_dir"]
+        base = root / f"{TOPIC}_{w}"                # <MA_DE_TAI>_<MA_TAC_PHAM>
         data = REPO / "data" / w
         src_dir = base / "01_nguon"
         src_dir.mkdir(parents=True)
         if w == "CPO_17":
-            shutil.copy2(data / "01_sources" / "han.html", src_dir / "han.html")
+            # web: 01_nguon/han/han.html, 01_nguon/viet/viet.html; không OCR nên không có 02_ocr_tho
+            for sub, name in (("han", "han.html"), ("viet", "viet.html")):
+                (src_dir / sub).mkdir()
+                f = data / "01_sources" / name
+                if f.exists():
+                    shutil.copy2(f, src_dir / sub / name)
+                else:
+                    (src_dir / sub / "README.md").write_text(
+                        f"Chưa có {name}: đặt vào data/CPO_17/01_sources/{name} rồi chạy lại "
+                        "scripts/package_submission.py.\n", encoding="utf-8")
+                    notes.append(f"CPO_17: thiếu data/CPO_17/01_sources/{name}")
         elif with_pdf:
             pdf = REPO / "data" / w / info["meta"]["layers"]["pages"]["source"]["path"]
             shutil.copy2(pdf, src_dir / pdf.name)
         (src_dir / "nguon.md").write_text(nguon_md(w, info, with_pdf), encoding="utf-8")
-        ocr = base / "02_ocr_tho"
-        if w == "CPO_17":
-            ocr.mkdir(parents=True)
-            (ocr / "README.md").write_text("CPO_17 lấy từ trang web (HTML), không qua OCR; xem 01_nguon/.\n",
-                                           encoding="utf-8")
-        else:
+        if w != "CPO_17":
+            ocr = base / "02_ocr_tho"
             keep = parse_pages(info["pages"])
             for src_layer, dst_layer in (("han", "han"), ("vie", "viet")):
                 d = ocr / dst_layer
@@ -110,9 +121,11 @@ def build_tree(root: Path, with_pdf: bool) -> list[str]:
                 for f in sorted((data / "03_ocr" / "ocr_raw_text" / src_layer).glob("*.txt")):
                     if f.stem.isdigit() and int(f.stem) in keep:
                         shutil.copy2(f, d / f.name)
-        clean = base / "03_text_sach"
+        # CPO_17 không có bước OCR: các thư mục sau lùi một số (02_text_sach, 03_dong_hang)
+        n_text, n_align = ("02", "03") if w == "CPO_17" else ("03", "04")
+        clean = base / f"{n_text}_text_sach"
         shutil.copytree(data / "05_cleaning" / "text", clean)
-        out = base / "04_dong_hang"
+        out = base / f"{n_align}_dong_hang"
         out.mkdir(parents=True)
         for suffix in (".tsv", ".xlsx", "_orphans.tsv"):
             f = data / "07_export" / f"{w}_parallel{suffix}"
@@ -170,7 +183,7 @@ def verify(zip_path: Path) -> dict:
                     res["forbidden"].append(f"{f.relative_to(tmp).as_posix()}: {m.group(0)}")
                     break
         for x in Path(tmp).rglob("*_parallel.xlsx"):
-            if x.parent.name == "04_dong_hang":
+            if x.parent.name.endswith("_dong_hang"):
                 c = check_files(x, x.with_suffix(".tsv"))
                 res["parallel"][x.stem] = {"rows": c.get("rows"), "errors": c["errors"],
                                            "tsv_equals_xlsx": c.get("tsv_equals_xlsx")}
@@ -179,12 +192,14 @@ def verify(zip_path: Path) -> dict:
 
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--name", default=f"HanViet_submission_{date.today():%Y%m%d}")
+    p.add_argument("--name", default=f"{TOPIC}_submission_{date.today():%Y%m%d}")
+    p.add_argument("--out-dir", default="submission", help="thư mục chứa các file nộp (xoá và dựng lại)")
     p.add_argument("--no-pdf", action="store_true", help="không kèm PDF gốc")
     p.add_argument("--max-mb", type=float, default=300)
     args = p.parse_args(argv)
     dist = REPO / "dist"
-    stage = dist / "_stage" / args.name
+    dist.mkdir(exist_ok=True)
+    stage = REPO / args.out_dir
     zip_path = dist / f"{args.name}.zip"
     for with_pdf in ([False] if args.no_pdf else [True, False]):
         if stage.exists():
@@ -201,7 +216,6 @@ def main(argv=None) -> int:
     res["size_mb"] = round(zip_path.stat().st_size / 2 ** 20, 1)
     res["with_pdf"] = with_pdf
     res["notes"] = notes
-    shutil.rmtree(dist / "_stage", ignore_errors=True)
     print(json.dumps(res, ensure_ascii=False, indent=1))
     ok = not res["forbidden"] and all(not v["errors"] and v["tsv_equals_xlsx"] for v in res["parallel"].values())
     return 0 if ok else 1
