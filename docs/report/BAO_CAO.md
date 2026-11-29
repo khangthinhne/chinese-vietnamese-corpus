@@ -1,6 +1,6 @@
 # BÁO CÁO ĐỒ ÁN DÓNG HÀNG HÁN – VIỆT
 
-**Mã đề tài:** CV6 · **Tác phẩm:** CPO_17, CPO_18, CPO_19, CPO_20, CPO_26 · **Ngày:** 29/11/2026 · **Nhóm:** Nguyễn Thị Yến Nhi (24125071), Nguyễn Minh Quân (24125040), Phạm Tiến Đạt (24125027), Nguyễn Khang Thịnh (24125104) (Nhóm trưởng).
+**Mã đề tài:** CV06 · **Tác phẩm:** CPO_17, CPO_18, CPO_19, CPO_20, CPO_26 · **Ngày:** 29/11/2026 · **Nhóm:** Nguyễn Thị Yến Nhi (24125071), Nguyễn Minh Quân (24125040), Phạm Tiến Đạt (24125027), Nguyễn Khang Thịnh (24125104) (Nhóm trưởng).
 
 ## 1. Giới thiệu
 
@@ -82,10 +82,10 @@ Cả nhóm có **8.101 hàng** dóng hàng (đạt chỉ tiêu 8.000 cặp khi �
 hàng, CPO_20 609; 4 bài phú CPO_20 không có dịch nghĩa: 223 hàng; CPO_26 chỉ có dịch nghĩa); số còn lại do câu Hán không
 có câu dịch (bead 1-0: âm 71, nghĩa 94, thơ 28 hàng ở CPO_18–20).
 
-**Sản phẩm (thư mục nộp):** `BAO_CAO.pdf/.docx`; `CV6_CPO_18`–`CV6_CPO_20/` gồm `01_nguon/` (PDF gốc, `nguon.md`),
+**Sản phẩm (thư mục nộp):** `BAO_CAO.pdf/.docx`; `CV06_CPO_18`–`CV06_CPO_20/` gồm `01_nguon/` (PDF gốc, `nguon.md`),
 `02_ocr_tho/han, viet/` (TXT OCR thô từng trang), `03_text_sach/` (`han.txt`, `viet_am.txt`, `viet_nghia.txt`,
 `viet_tho.txt`, `mapping.tsv` truy vết về dòng OCR), `04_dong_hang/` (`CPO_xx_parallel.tsv/.xlsx`, `_orphans.tsv`,
-`dich_am_lab/`); `CV6_CPO_17/`, `CV6_CPO_26/` (nguồn văn bản, không OCR) gồm `01_nguon/han, viet/`, `02_text_sach/`,
+`dich_am_lab/`); `CV06_CPO_17/`, `CV06_CPO_26/` (nguồn văn bản, không OCR) gồm `01_nguon/han, viet/`, `02_text_sach/`,
 `03_dong_hang/`; thư mục `TU_KIEM_TRA/`.
 
 **Ví dụ (nguyên văn file nộp):**

@@ -1,16 +1,16 @@
 """Đóng gói bài nộp -> thư mục submission/ (gitignore) + dist/<name>.zip (cấu trúc theo docs/guideline_summary.md mục 2).
 
     python scripts/build_report.py                      # trước: dist/report/BAO_CAO.pdf + .docx
-    python scripts/package_submission.py [--name CV6_submission_20261129] [--no-pdf] [--max-mb 300]
+    python scripts/package_submission.py [--name CV06_24125104_24125071_24125040_24125027] [--no-pdf] [--max-mb 300]
 
-Gói (<MA_DE_TAI> = CV6, quyết định người dùng 2026-11-29):
+Gói (<MA_DE_TAI> = CV06, người dùng chốt 2026-11-30):
     BAO_CAO.pdf, BAO_CAO.docx
-    CV6_CPO_18 .. CV6_CPO_20/
+    CV06_CPO_18 .. CV06_CPO_20/
         01_nguon/                     PDF gốc + nguon.md (tệp, số trang, SHA-256, phạm vi)
         02_ocr_tho/han/, viet/        TXT OCR thô từng trang NNNN.txt (03_ocr/ocr_raw_text/han, vie), trang trong phạm vi
         03_text_sach/                 05_cleaning/text: han.txt, viet_am.txt, viet_nghia.txt, viet_tho.txt, mapping.tsv
         04_dong_hang/                 07_export: <W>_parallel.tsv/.xlsx, <W>_parallel_orphans.tsv; dich_am_lab/ (nếu có)
-    CV6_CPO_17/                       (nguồn web, không OCR: bỏ 02_ocr_tho, các thư mục sau lùi một số)
+    CV06_CPO_17/                      (nguồn web, không OCR: bỏ 02_ocr_tho, các thư mục sau lùi một số)
         01_nguon/han/han.html, 01_nguon/viet/viet.html (+ nguon.md)
         02_text_sach/, 03_dong_hang/
     TU_KIEM_TRA/                      reports/self_check/*.xlsx
@@ -39,7 +39,9 @@ from export_check import check_files  # noqa: E402
 
 WORKS = ("CPO_17", "CPO_18", "CPO_19", "CPO_20", "CPO_26")
 TEXT_WORKS = ("CPO_17", "CPO_26")              # nguồn văn bản, không OCR: không có 02_ocr_tho, thư mục sau lùi một số
-TOPIC = "CV6"                                   # mã đề tài
+TOPIC = "CV06"                                  # mã đề tài
+# MSSV: nhóm trưởng trước, rồi các thành viên theo thứ tự danh sách đăng ký (tên zip: <MA_DE_TAI>_<MSV1>_..._<MSV4>.zip)
+MEMBER_IDS = ("24125104", "24125071", "24125040", "24125027")
 FORBIDDEN = re.compile(r"[A-Za-z]:\\\\?(?:Users|Projects|claude_scratch)|KIMHANNOM|HF_TOKEN|hf_[A-Za-z0-9]{20,}|"
                        r"api[_-]?key|/c/Users/", re.IGNORECASE)
 TEXT_EXT = {".txt", ".tsv", ".md", ".json", ".html", ".csv", ".xml"}
@@ -209,7 +211,7 @@ def verify(zip_path: Path) -> dict:
 
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--name", default=f"{TOPIC}_submission_{date.today():%Y%m%d}")
+    p.add_argument("--name", default="_".join((TOPIC, *MEMBER_IDS)))
     p.add_argument("--out-dir", default="submission", help="thư mục chứa các file nộp (xoá và dựng lại)")
     p.add_argument("--no-pdf", action="store_true", help="không kèm PDF gốc")
     p.add_argument("--max-mb", type=float, default=300)
