@@ -110,11 +110,26 @@ có câu dịch (bead 1-0: âm 71, nghĩa 94, thơ 28 hàng ở CPO_18–20).
 | Cổng kiểm toán tách lớp (chữ sai luồng, mất dòng, rò rỉ lớp ≤ 1%, Hán–âm ±10% ≥ 0,85) | đạt cả CPO_18–20 | Hán–âm ±10%: 0,926 / 0,926 / 0,884 |
 | CPO_26 Hán–nghĩa | 1.674/1.960 bead 1-1 | mẫu 12 bead ngẫu nhiên đều đúng |
 | Định dạng file nộp (4 cột, tab, ô gộp, TSV = XLSX, câu Việt lặp) | đạt cả 5 tác phẩm | `scripts/export_check.py` |
-| Tự kiểm tra 100 hàng ngẫu nhiên mỗi tác phẩm (nhãn OK/OMISSION/ADDITION/MISSING; tỉ lệ lỗi = cặp lỗi / cặp kiểm hợp lệ) | **chưa có**: bảng đã tạo, chưa điền | [CẦN BỔ SUNG: tỉ lệ lỗi từng cột sau khi điền] |
+| Tự kiểm tra 100 hàng ngẫu nhiên mỗi tác phẩm (nhãn OK/OMISSION/ADDITION/MISSING; tỉ lệ lỗi = cặp lỗi / cặp kiểm hợp lệ) | âm **5,4%**, nghĩa **11,5%**, thơ **11,8%** | đạt ngưỡng ≤ 30% và mục tiêu nội bộ ≤ 20% ở cả 3 cột |
 
 Bộ dóng tay gồm 50 trang đầu mỗi tác phẩm CPO_18–20 do nhóm dóng; cách chấm: chiếu bộ chuẩn lên ID câu của pipeline,
 strict F1 = bead trùng khít, row_acc = tỉ lệ câu Hán nhận đúng tập câu dịch. **Bộ chuẩn đã được dùng trong lúc phát triển**
 (chọn tham số, phát hiện lỗi), nên số liệu có thể lạc quan so với phần còn lại của sách.
+
+**Tự kiểm tra** (bảng trong `TU_KIEM_TRA/`): 100 hàng rút ngẫu nhiên, phân tầng theo trang, mỗi tác phẩm; mỗi ô dịch gắn một
+nhãn; ô mà nguồn không có loại dịch đó là `KHONG_CO`, không tính. Số ô lỗi / số ô được kiểm:
+
+| Tác phẩm | Dịch âm | Dịch nghĩa | Dịch thơ |
+|---|---|---|---|
+| CPO_17 | 1/100 (1%) | – | – |
+| CPO_18 | 6/100 (6%) | 12/96 (12,5%) | 0/1 |
+| CPO_19 | 9/100 (9%) | 10/100 (10%) | 3/23 (13%) |
+| CPO_20 | 5/86 (5,8%) | 19/86 (22,1%) | 7/61 (11,5%) |
+| CPO_26 | – | 3/100 (3%) | – |
+| **Cả nhóm** | **21/386 (5,4%)** | **44/382 (11,5%)** | **10/85 (11,8%)** |
+
+Lỗi gặp nhiều nhất là OMISSION/ADDITION ở dịch nghĩa (ranh giới câu lệch, một vế dịch bị gán sang hàng kề). Dịch nghĩa CPO_20
+(22,1%) vượt mục tiêu 20% nhưng dưới ngưỡng nghiệm thu 30%.
 
 | Vấn đề | Hệ quả | Cách xử lý | Còn tồn |
 |---|---|---|---|
@@ -129,11 +144,11 @@ strict F1 = bead trùng khít, row_acc = tỉ lệ câu Hán nhận đúng tập
 
 **Đã hoàn thành:** pipeline tái lập được từ PDF tới file nộp (1.632 trang scan) và nhánh cho nguồn văn bản sẵn có; 9.840
 câu Hán; file 4 cột cho 5 tác phẩm với 8.101 hàng và 14.675 ô dịch có nội dung, đạt các kiểm tra định dạng; dịch nghĩa và
-dịch thơ vượt rõ baseline trên bộ dóng tay.
+dịch thơ vượt rõ baseline trên bộ dóng tay; tự kiểm tra 500 hàng cho tỉ lệ lỗi âm 5,4%, nghĩa 11,5%, thơ 11,8%.
 
 **Hạn chế:** OCR chưa được sửa tay toàn bộ (mới sửa các trang nặng nhất); rò rỉ lớp còn lại (chú thích, dòng âm trong
-nghĩa ở vài bài); ô âm trống ở CPO_20 chưa xác minh với ảnh; CPO_26 chưa có bộ dóng tay để chấm; tự kiểm tra chưa có kết
-quả; đang chờ giảng viên trả lời về định dạng 4 cột và cách đếm cặp; số liệu tool Lab tính trên dữ liệu trước vòng sửa
+nghĩa ở vài bài); ô âm trống ở CPO_20 chưa xác minh với ảnh; CPO_26 chưa có bộ dóng tay để chấm; dịch nghĩa CPO_20 có tỉ lệ lỗi tự kiểm
+22,1%, cần rà thêm ranh giới câu; đang chờ giảng viên trả lời về định dạng 4 cột và cách đếm cặp; số liệu tool Lab tính trên dữ liệu trước vòng sửa
 cuối; CPO_17 chỉ có dịch âm.
 
 **Hướng phát triển:** bộ dóng tay ở nửa sau mỗi sách và cho CPO_26 để đánh giá khách quan; giao diện hiệu đính OCR và dóng

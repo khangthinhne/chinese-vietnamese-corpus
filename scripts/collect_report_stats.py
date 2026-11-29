@@ -282,27 +282,49 @@ def eval_info(root: Path, work_dir: Path) -> dict:
     return out
 
 
+ERROR_LABELS = ("OMISSION", "ADDITION", "MISSING")     # Guideline: tỉ lệ lỗi = cặp lỗi / cặp kiểm hợp lệ
+
+
 def self_check_info() -> dict:
+    """Bảng tự kiểm tra (reports/self_check): nhãn từng cột, tỉ lệ lỗi theo cột = OMISSION+ADDITION+MISSING / số ô
+    được kiểm (không tính KHONG_CO và ô chưa có nhãn); theo tác phẩm và cộng cả nhóm."""
     from openpyxl import load_workbook
-    out = {}
+    cols = {"am": "TT âm", "nghia": "TT nghĩa", "tho": "TT thơ"}
+    out: dict = {"works": {}}
+    total = {c: Counter() for c in cols}
     for p in sorted((REPO / "reports" / "self_check").glob("CPO_*_self_check.xlsx")):
         wb = load_workbook(p, read_only=True)
-        filled = total = 0
-        labels: Counter = Counter()
+        labels = {c: Counter() for c in cols}
+        rows_n = filled = 0
+        reviewer = None
         for name in wb.sheetnames:
-            if name == "HUONG_DAN":
-                continue
             rows = list(wb[name].iter_rows(values_only=True))
+            if name == "HUONG_DAN":
+                reviewer = next((r[1] for r in rows if r and r[0] == "Người kiểm"), None)
+                continue
             head = list(rows[0])
-            tt = [head.index(c) for c in ("TT âm", "TT nghĩa", "TT thơ")]
             for r in rows[1:]:
-                total += 1
-                vals = [r[k] for k in tt]
-                if any(v and v != "KHONG_CO" for v in vals):
+                rows_n += 1
+                vals = {c: r[head.index(t)] for c, t in cols.items()}
+                if any(v and v != "KHONG_CO" for v in vals.values()):
                     filled += 1
-                labels.update(v for v in vals if v)
-        out[p.name] = {"rows": total, "rows_with_reviewer_label": filled, "labels": dict(labels),
-                       "status": "chưa có (người kiểm chưa điền)" if filled == 0 else "đã điền một phần/toàn bộ"}
+                for c, v in vals.items():
+                    labels[c][v or "(trống)"] += 1
+        rates = {}
+        for c in cols:
+            total[c].update(labels[c])
+            checked = sum(n for k, n in labels[c].items() if k not in ("KHONG_CO", "(trống)"))
+            err = sum(labels[c][k] for k in ERROR_LABELS)
+            rates[c] = {"errors": err, "checked": checked, "rate": round(err / checked, 4) if checked else None}
+        out["works"][p.name.split("_self_check")[0]] = {
+            "file": p.name, "rows": rows_n, "rows_with_reviewer_label": filled, "reviewer_note": reviewer,
+            "labels": {c: dict(v) for c, v in labels.items()}, "error_rate": rates,
+            "status": "chưa có (người kiểm chưa điền)" if filled == 0 else "đã điền"}
+    out["group"] = {}
+    for c in cols:
+        checked = sum(n for k, n in total[c].items() if k not in ("KHONG_CO", "(trống)"))
+        err = sum(total[c][k] for k in ERROR_LABELS)
+        out["group"][c] = {"errors": err, "checked": checked, "rate": round(err / checked, 4) if checked else None}
     return out
 
 
