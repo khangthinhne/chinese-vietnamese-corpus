@@ -13,9 +13,9 @@ gộp nhiều câu Hán; số ô trống theo nguyên nhân (`no_layer` = sách 
 nhưng câu Hán không có câu dịch; `skipped`, `no_alignment`).
 
 Bảng tự kiểm tra: 100 hàng mỗi work, rút phân tầng theo thứ tự trang (100 tầng đều nhau, mỗi tầng 1 hàng, seed cố định),
-chia lần lượt cho 4 thành viên (hàng k -> tv k%4+1, mỗi người 25 hàng trải đều cả work). Cột theo mẫu dóng 50 trang:
-ID, Trang, Hán, Dịch âm, TT âm, Dịch nghĩa, TT nghĩa, Dịch thơ, TT thơ, Ghi chú. TT điền sẵn KHONG_CO khi bài không có
-loại dịch đó; các TT khác để trống cho người kiểm tra (OK / OMISSION / ADDITION / MISSING / KHONG_CO).
+một sheet `TU_KIEM_TRA` theo thứ tự trang (nhóm tự chia người kiểm). Cột theo mẫu dóng 50 trang: ID, Trang, Hán,
+Dịch âm, TT âm, Dịch nghĩa, TT nghĩa, Dịch thơ, TT thơ, Ghi chú. TT điền sẵn KHONG_CO khi bài/tác phẩm không có loại dịch
+đó (`no_layer`, `no_alignment`); các TT khác để trống cho người kiểm (OK / OMISSION / ADDITION / MISSING / KHONG_CO).
 """
 
 from __future__ import annotations
@@ -45,7 +45,8 @@ MEMBERS = (("tv1", "CPO_18", 205, 544), ("tv2", "CPO_19", 5, 623), ("tv3", "CPO_
            ("tv3", "CPO_17", 0, 10_000), ("tv4", "CPO_20", 1, 10_000))
 COLS = {"am": "Dịch âm", "nghia": "Dịch nghĩa", "tho": "Dịch thơ"}
 SAMPLE = 100
-N_REVIEWERS = 4
+SELF_CHECK_SHEET = "TU_KIEM_TRA"
+KHONG_CO_REASONS = ("no_layer", "no_alignment")
 SEED = 20261129
 HEADER = ["ID", "Trang", "Hán", "Dịch âm", "TT âm", "Dịch nghĩa", "TT nghĩa", "Dịch thơ", "TT thơ", "Ghi chú"]
 TT_LEGEND = [
@@ -184,8 +185,8 @@ def write_self_check(path: Path, work: str, rows, picks: list[int], ids: list[st
     guide = wb.active
     guide.title = "HUONG_DAN"
     guide.append([f"TỰ KIỂM TRA FILE DÓNG HÀNG {work}: {len(picks)} hàng rút phân tầng theo trang (seed {SEED})"])
-    guide.append(["Mỗi thành viên kiểm 25 hàng ở sheet của mình (TV1..TV4): đối chiếu PDF, điền TT cho từng cột dịch, "
-                  "ghi lỗi vào Ghi chú. Không sửa cột Hán/Dịch (đây là kết quả pipeline cần kiểm)."])
+    guide.append([f"Kiểm các hàng ở sheet {SELF_CHECK_SHEET}: đối chiếu nguồn (PDF / văn bản gốc), điền TT cho từng cột "
+                  "dịch, ghi lỗi vào Ghi chú. Không sửa cột Hán/Dịch (đây là kết quả pipeline cần kiểm)."])
     guide.append(["Mỗi hàng là đoạn Hán NHỎ NHẤT mà cả 3 bản dịch (âm, nghĩa, thơ) đều nằm trọn trong hàng."])
     guide.append([])
     guide.append(["Trạng thái (TT)", "Ý nghĩa"])
@@ -194,33 +195,30 @@ def write_self_check(path: Path, work: str, rows, picks: list[int], ids: list[st
     guide.column_dimensions["A"].width = 18
     guide.column_dimensions["B"].width = 110
     yellow = PatternFill("solid", fgColor="FFF2CC")
-    for t in range(N_REVIEWERS):
-        ws = wb.create_sheet(f"TV{t + 1}")
-        ws.append(HEADER)
-        for c in ws[1]:
-            c.font = Font(bold=True)
-        for k, idx in enumerate(picks):
-            if k % N_REVIEWERS != t:
-                continue
-            r = rows[idx]
-            tt = {layer: ("KHONG_CO" if r.empty_reason.get(layer) == "no_layer" else None) for layer in VIET_LAYERS}
-            notes = [f"bài {r.document_id}"] if r.document_id else []
-            if len(r.han_ids) > 1:
-                notes.append(f"gộp {len(r.han_ids)} câu Hán")
-            for layer in VIET_LAYERS:
-                reason = r.empty_reason.get(layer)
-                if reason and reason != "no_layer":
-                    notes.append(f"{COLS[layer]} trống ({reason})")
-            ws.append([ids[idx], ",".join(map(str, r.pages)), r.han, r.cells["am"], tt["am"], r.cells["nghia"],
-                       tt["nghia"], r.cells["tho"], tt["tho"], "; ".join(notes)])
-        for col, width in zip("ABCDEFGHIJ", (17, 8, 40, 45, 10, 45, 10, 45, 10, 40)):
-            ws.column_dimensions[col].width = width
-        for row in ws.iter_rows(min_row=2):
-            for c in row:
-                c.alignment = Alignment(wrap_text=True, vertical="top")
-            for c in (row[4], row[6], row[8], row[9]):
-                c.fill = yellow
-        ws.freeze_panes = "A2"
+    ws = wb.create_sheet(SELF_CHECK_SHEET)
+    ws.append(HEADER)
+    for c in ws[1]:
+        c.font = Font(bold=True)
+    for idx in picks:
+        r = rows[idx]
+        tt = {layer: ("KHONG_CO" if r.empty_reason.get(layer) in KHONG_CO_REASONS else None) for layer in VIET_LAYERS}
+        notes = [f"bài {r.document_id}"] if r.document_id else []
+        if len(r.han_ids) > 1:
+            notes.append(f"gộp {len(r.han_ids)} câu Hán")
+        for layer in VIET_LAYERS:
+            reason = r.empty_reason.get(layer)
+            if reason and reason not in KHONG_CO_REASONS:
+                notes.append(f"{COLS[layer]} trống ({reason})")
+        ws.append([ids[idx], ",".join(map(str, r.pages)), r.han, r.cells["am"], tt["am"], r.cells["nghia"],
+                   tt["nghia"], r.cells["tho"], tt["tho"], "; ".join(notes)])
+    for col, width in zip("ABCDEFGHIJ", (17, 8, 40, 45, 10, 45, 10, 45, 10, 40)):
+        ws.column_dimensions[col].width = width
+    for row in ws.iter_rows(min_row=2):
+        for c in row:
+            c.alignment = Alignment(wrap_text=True, vertical="top")
+        for c in (row[4], row[6], row[8], row[9]):
+            c.fill = yellow
+    ws.freeze_panes = "A2"
     path.parent.mkdir(parents=True, exist_ok=True)
     wb.save(path)
 

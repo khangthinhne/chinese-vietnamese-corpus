@@ -290,7 +290,7 @@ def self_check_info() -> dict:
         filled = total = 0
         labels: Counter = Counter()
         for name in wb.sheetnames:
-            if not name.startswith("TV"):
+            if name == "HUONG_DAN":
                 continue
             rows = list(wb[name].iter_rows(values_only=True))
             head = list(rows[0])
