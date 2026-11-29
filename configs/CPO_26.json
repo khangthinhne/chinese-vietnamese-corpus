@@ -1,0 +1,26 @@
+{
+  "common": {
+    "work_id": "CPO_26",
+    "work_title": "Cựu Đường thư, quyển 11–12 (Đại Tông, Đức Tông bản kỷ)",
+    "package_dir": "CV6_CPO_26",
+    "data_root": "data",
+    "title": "Cựu Đường thư, quyển 11–12",
+    "source": "data/CPO_26/01_source"
+  },
+  "ingest": {
+    "script": "scripts/ingest_parallel_text.py",
+    "note": "Nguồn TXT Hán–Việt đã dóng theo đoạn (01_source/han/<quyển>.han.txt, viet/<quyển>.viet.txt); không OCR, không tách lớp. Chạy: python scripts/ingest_parallel_text.py --work-id CPO_26"
+  },
+  "pairs": {
+    "han-nghia": {
+      "method": "bertalign",
+      "opt": [
+        "model=bge-m3"
+      ],
+      "name": "CPO_26_han-nghia_parallel"
+    },
+    "han-viet": {
+      "name": "CPO_26_parallel"
+    }
+  }
+}
