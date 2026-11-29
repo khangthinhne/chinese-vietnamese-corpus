@@ -97,9 +97,9 @@ def nguon_md(w: str, info: dict, with_pdf: bool) -> str:
                "- PDF gốc KHÔNG kèm (gói vượt giới hạn dung lượng); đối chiếu bằng SHA-256 ở trên.\n"))
 
 
-def build_tree(root: Path, with_pdf: bool) -> list[str]:
+def build_tree(root: Path, with_pdf: bool, rep: Path | None = None) -> list[str]:
     notes = []
-    rep = REPO / "dist" / "report"
+    rep = rep or REPO / "dist" / "report"
     for name in ("BAO_CAO.pdf", "BAO_CAO.docx"):
         if not (rep / name).exists():
             raise SystemExit(f"Thiếu {rep / name}; chạy scripts/build_report.py trước")
@@ -215,6 +215,7 @@ def main(argv=None) -> int:
     p.add_argument("--out-dir", default="submission", help="thư mục chứa các file nộp (xoá và dựng lại)")
     p.add_argument("--no-pdf", action="store_true", help="không kèm PDF gốc")
     p.add_argument("--max-mb", type=float, default=300)
+    p.add_argument("--report-dir", default="dist/report", help="nơi lấy BAO_CAO.pdf/.docx (build_report.py --out)")
     args = p.parse_args(argv)
     dist = REPO / "dist"
     dist.mkdir(exist_ok=True)
@@ -224,7 +225,7 @@ def main(argv=None) -> int:
         if stage.exists():
             shutil.rmtree(stage)
         stage.mkdir(parents=True)
-        notes = build_tree(stage, with_pdf)
+        notes = build_tree(stage, with_pdf, REPO / args.report_dir)
         make_zip(stage, zip_path)
         mb = zip_path.stat().st_size / 2 ** 20
         print(f"{zip_path.name}: {mb:.1f} MB (PDF gốc: {'có' if with_pdf else 'không'})")
