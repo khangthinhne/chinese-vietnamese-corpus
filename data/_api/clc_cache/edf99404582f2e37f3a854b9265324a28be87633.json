@@ -1,0 +1,51 @@
+{
+ "endpoint": "/api/web/clc-sinonom/sentence-alignment",
+ "han": "江次聯排數四舟\n官廳孤倚草堤頭\n隨衙掃壁邀春信\n悍卒憑欄守夜籌\n庭鞠豈須敲扑用\n賓筵聊備管絃遊\n閒來借作登高處\n两岸雲煙一望收",
+ "vi": "Bến sông, ghép liền ba bốn chiếc thuyền, Dinh quan đứng trơ vơ cạnh bờ đê.\nNha lại hầu quét tường vách đón tin xuân, Binh lính gác tựa bao lan cầm canh.\nHỏi cung ở sân, cần chỉ phải dùng roi vọt, Dọn tiệc mời khách, cũng tạm đủ sáo, đàn.\nKhi rảnh việc quan lại trèo lên nơi cao, Tầm nhìn thâu tóm cảnh khói mây đôi bờ.",
+ "saved_at": 1795971154.8300362,
+ "response": {
+  "is_success": true,
+  "code": "000000",
+  "message": null,
+  "data": {
+   "result": [
+    {
+     "han_start": 0,
+     "han_end": 1,
+     "vi_start": 0,
+     "vi_end": 0,
+     "han_text": "江次聯排數四舟 官廳孤倚草堤頭",
+     "vietnamese_text": "Bến sông, ghép liền ba bốn chiếc thuyền, Dinh quan đứng trơ vơ cạnh bờ đê.",
+     "score": 0.2192923957318069
+    },
+    {
+     "han_start": 2,
+     "han_end": 3,
+     "vi_start": 1,
+     "vi_end": 1,
+     "han_text": "隨衙掃壁邀春信 悍卒憑欄守夜籌",
+     "vietnamese_text": "Nha lại hầu quét tường vách đón tin xuân, Binh lính gác tựa bao lan cầm canh.",
+     "score": 0.21286045637317108
+    },
+    {
+     "han_start": 4,
+     "han_end": 5,
+     "vi_start": 2,
+     "vi_end": 2,
+     "han_text": "庭鞠豈須敲扑用 賓筵聊備管絃遊",
+     "vietnamese_text": "Hỏi cung ở sân, cần chỉ phải dùng roi vọt, Dọn tiệc mời khách, cũng tạm đủ sáo, đàn.",
+     "score": 0.27800612668851843
+    },
+    {
+     "han_start": 6,
+     "han_end": 7,
+     "vi_start": 3,
+     "vi_end": 3,
+     "han_text": "閒來借作登高處 两岸雲煙一望收",
+     "vietnamese_text": "Khi rảnh việc quan lại trèo lên nơi cao, Tầm nhìn thâu tóm cảnh khói mây đôi bờ.",
+     "score": 0.4713875261437697
+    }
+   ]
+  }
+ }
+}

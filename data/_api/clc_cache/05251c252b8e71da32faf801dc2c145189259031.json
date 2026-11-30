@@ -1,0 +1,51 @@
+{
+ "endpoint": "/api/web/clc-sinonom/sentence-alignment",
+ "han": "萬國衣冠王孔子\n百年俎豆帝關公\n周經神亂非尊聖\n漢鼎魂爭未表忠\n人楚刑書千古白\n賊曹心燭五更紅\n拭瞻顯號州前扁\n爲憶明儒論議雄",
+ "vi": "Muôn nước mũ áo tôn Khổng Tử làm vương, Trăm năm cúng tế tôn Quan Công làm đế.\nThần làm loạn kinh nhà Chu, không tôn làm bực thánh;\nHồn tranh vạc nhà Hán, chẳng biểu lòng trung.\nNgược trăng biên để duệ hiệu, trước trị sở của châu, Mà nhớ tới nhà nho đời Minh hùng hồn bàn luận.",
+ "saved_at": 1795971139.8307009,
+ "response": {
+  "is_success": true,
+  "code": "000000",
+  "message": null,
+  "data": {
+   "result": [
+    {
+     "han_start": 0,
+     "han_end": 1,
+     "vi_start": 0,
+     "vi_end": 0,
+     "han_text": "萬國衣冠王孔子 百年俎豆帝關公",
+     "vietnamese_text": "Muôn nước mũ áo tôn Khổng Tử làm vương, Trăm năm cúng tế tôn Quan Công làm đế.",
+     "score": 0.33586577639041476
+    },
+    {
+     "han_start": 2,
+     "han_end": 2,
+     "vi_start": 1,
+     "vi_end": 1,
+     "han_text": "周經神亂非尊聖",
+     "vietnamese_text": "Thần làm loạn kinh nhà Chu, không tôn làm bực thánh;",
+     "score": 0.19086907808121717
+    },
+    {
+     "han_start": 3,
+     "han_end": 5,
+     "vi_start": 2,
+     "vi_end": 2,
+     "han_text": "漢鼎魂爭未表忠 人楚刑書千古白 賊曹心燭五更紅",
+     "vietnamese_text": "Hồn tranh vạc nhà Hán, chẳng biểu lòng trung.",
+     "score": 0.10907805847014994
+    },
+    {
+     "han_start": 6,
+     "han_end": 7,
+     "vi_start": 3,
+     "vi_end": 3,
+     "han_text": "拭瞻顯號州前扁 爲憶明儒論議雄",
+     "vietnamese_text": "Ngược trăng biên để duệ hiệu, trước trị sở của châu, Mà nhớ tới nhà nho đời Minh hùng hồn bàn luận.",
+     "score": 0.22328992134042835
+    }
+   ]
+  }
+ }
+}

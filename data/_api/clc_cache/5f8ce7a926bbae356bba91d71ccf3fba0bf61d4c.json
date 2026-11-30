@@ -1,0 +1,60 @@
+{
+ "endpoint": "/api/web/clc-sinonom/sentence-alignment",
+ "han": "銀槎穩泛出寧明\n斗曜煌煌照使旌\n伱偎江渓日川清\n會將黼藻圖梅閣\n直把弦歌試柳城\n觀海不堪題勺水\n願將銖寸入詩衡",
+ "vi": "Bè bạc bình yên ra khởi Ninh Minh, Sao Đẩu rực rỡ soi cờ sứ giả.\nPhong thái cao ngần nhận sừng sững như Thái Sơn, Kiều Nhạc;\nLòng dạ thấu trăm dòng trong vắt tựa sông Hán, sông Giang.\nTrên gác mai, văn chương vẽ nên bức hoạ;\nTại thành liễu, thử dạo lại khúc đàn ca.\nThấy bể mà chẳng thể cầm gáo múc nước, Nguyện đem chút đỉnh gửi vào túi thơ ta.",
+ "saved_at": 1795971088.5704057,
+ "response": {
+  "is_success": true,
+  "code": "000000",
+  "message": null,
+  "data": {
+   "result": [
+    {
+     "han_start": 0,
+     "han_end": 1,
+     "vi_start": 0,
+     "vi_end": 1,
+     "han_text": "銀槎穩泛出寧明 斗曜煌煌照使旌",
+     "vietnamese_text": "Bè bạc bình yên ra khởi Ninh Minh, Sao Đẩu rực rỡ soi cờ sứ giả. Phong thái cao ngần nhận sừng sững như Thái Sơn, Kiều Nhạc;",
+     "score": 0.18399300437782054
+    },
+    {
+     "han_start": 2,
+     "han_end": 2,
+     "vi_start": 2,
+     "vi_end": 2,
+     "han_text": "伱偎江渓日川清",
+     "vietnamese_text": "Lòng dạ thấu trăm dòng trong vắt tựa sông Hán, sông Giang.",
+     "score": 0.2301677106233011
+    },
+    {
+     "han_start": 3,
+     "han_end": 3,
+     "vi_start": 3,
+     "vi_end": 3,
+     "han_text": "會將黼藻圖梅閣",
+     "vietnamese_text": "Trên gác mai, văn chương vẽ nên bức hoạ;",
+     "score": -0.03706432778153119
+    },
+    {
+     "han_start": 4,
+     "han_end": 4,
+     "vi_start": 4,
+     "vi_end": 4,
+     "han_text": "直把弦歌試柳城",
+     "vietnamese_text": "Tại thành liễu, thử dạo lại khúc đàn ca.",
+     "score": 0.3157115845147384
+    },
+    {
+     "han_start": 5,
+     "han_end": 6,
+     "vi_start": 5,
+     "vi_end": 5,
+     "han_text": "觀海不堪題勺水 願將銖寸入詩衡",
+     "vietnamese_text": "Thấy bể mà chẳng thể cầm gáo múc nước, Nguyện đem chút đỉnh gửi vào túi thơ ta.",
+     "score": 0.266361311487631
+    }
+   ]
+  }
+ }
+}

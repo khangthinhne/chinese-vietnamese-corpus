@@ -1,0 +1,51 @@
+{
+ "endpoint": "/api/web/clc-sinonom/sentence-alignment",
+ "han": "塞北天高六害均\n滿山旗蓋護征塵\n是行雍睦衣裳會\n似我尋常翰墨人\n鄉國離情駒唱罷\n林罃霽色鳥聲頻\n扶搖九萬纔當瞬\n諮度初程眼界新",
+ "vi": "Ải bắc trời cao, cỗ xe tứ mã chạy dẹp, Đây núi cờ lọng hộ vệ người đi xa.\nChuyến đi này là hội áo xiêm hòa mục, Nghĩ mình chỉ là một văn nhân bình thường!\nKhúc ly câu ngâm xong gợi tình đất nước, Tiếng chim kêu hoài rừng núi tạnh quang.\nCánh bằng bay chín vạn dặm trong chớp mắt, Lần đầu đi sứ tầm mắt mới lạ.",
+ "saved_at": 1795971166.6056252,
+ "response": {
+  "is_success": true,
+  "code": "000000",
+  "message": null,
+  "data": {
+   "result": [
+    {
+     "han_start": 0,
+     "han_end": 1,
+     "vi_start": 0,
+     "vi_end": 0,
+     "han_text": "塞北天高六害均 滿山旗蓋護征塵",
+     "vietnamese_text": "Ải bắc trời cao, cỗ xe tứ mã chạy dẹp, Đây núi cờ lọng hộ vệ người đi xa.",
+     "score": 0.33649746970077105
+    },
+    {
+     "han_start": 2,
+     "han_end": 3,
+     "vi_start": 1,
+     "vi_end": 1,
+     "han_text": "是行雍睦衣裳會 似我尋常翰墨人",
+     "vietnamese_text": "Chuyến đi này là hội áo xiêm hòa mục, Nghĩ mình chỉ là một văn nhân bình thường!",
+     "score": 0.31834854374114085
+    },
+    {
+     "han_start": 4,
+     "han_end": 5,
+     "vi_start": 2,
+     "vi_end": 2,
+     "han_text": "鄉國離情駒唱罷 林罃霽色鳥聲頻",
+     "vietnamese_text": "Khúc ly câu ngâm xong gợi tình đất nước, Tiếng chim kêu hoài rừng núi tạnh quang.",
+     "score": 0.3208281093862978
+    },
+    {
+     "han_start": 6,
+     "han_end": 7,
+     "vi_start": 3,
+     "vi_end": 3,
+     "han_text": "扶搖九萬纔當瞬 諮度初程眼界新",
+     "vietnamese_text": "Cánh bằng bay chín vạn dặm trong chớp mắt, Lần đầu đi sứ tầm mắt mới lạ.",
+     "score": 0.3958953911899401
+    }
+   ]
+  }
+ }
+}
