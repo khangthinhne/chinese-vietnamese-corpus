@@ -96,7 +96,7 @@ Cả 3 work đạt cổng 1–3 (`scripts/audit_segmentation.py`):
 - `data/<W>/07_export/<W>_parallel.tsv` + `.xlsx` (4 cột, sheet DONG_HANG) cho CPO_17, CPO_18, CPO_19, CPO_20;
   `<W>_parallel_orphans.tsv` cho CPO_18-20. Commit xuất bản: `git rev-parse nop-20261129` (chưa push).
 - CPO_17 là file người dùng cung cấp (đã có trong repo từ `778de23`), chỉ có cột Dịch âm; TSV sinh lại từ DONG_HANG.
-- File xuất cũ dóng bằng `length` chuyển vào `07_export/old_length_20261126/`.
+- File xuất cũ dóng bằng `length` (`old_length_20261126/`) đã xoá khi dọn repo 2026-11-30; xem lại qua git history.
 - **Không hỏi thầy nữa** (người dùng chốt 2026-11-30): giữ định dạng 4 cột hiện tại. Nếu sau này cần đổi: sửa `src/alignment/rows.py` /
   `src/alignment/export.py` rồi chỉ cần chạy lại `python -m src.alignment.export --pair han-viet --work-id <W> --force`
   (CPO_17 chỉ cần `scripts/export_check.py --make-tsv`), không phải chạy lại OCR/segmentation/dóng.
