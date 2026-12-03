@@ -239,7 +239,9 @@ def build_destinations(data: dict) -> dict[str, list[str]]:
     for sid, what in metadata_source_ids(data["metadata"], data["lines"], in_layers).items():
         dest[sid].append(what)
     for r in data["review"]:
-        if r["reason"] in ("unassigned_line", "dropped_cross_stream", "override_excluded", "override_note"):
+        # trailing_title_dropped: nhan đề/tiểu sử của bài kế ở cuối lớp Việt (segmentation.layers.trailing_title_lines)
+        if r["reason"] in ("unassigned_line", "dropped_cross_stream", "override_excluded", "override_note",
+                           "trailing_title_dropped"):
             for sid in r["source_ids"]:
                 # ghi đè config (src/segmentation/overrides.py) cũng là một nơi đến có dấu vết
                 dest[sid].append({"unassigned_line": "unassigned"}.get(r["reason"], r["reason"]))

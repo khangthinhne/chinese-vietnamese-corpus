@@ -130,6 +130,7 @@ class PageOut:
     filtered: PageFilterResult
     src_lines: list[dict] = field(default_factory=list)
     merged: list[dict] = field(default_factory=list)     # dòng một chữ đã gộp (merge_char_split_units)
+    corrected: set[int] = field(default_factory=set)      # chỉ số src_lines (1-based) đã đổi text bằng sửa tay
 
     @property
     def status(self) -> str:
@@ -251,7 +252,10 @@ def write_layer_xml(layout: DataLayout, layer: str, engine: str, pages: list[Pag
                 SRC_LINE=src_line["src_line"], BBOX=bbox_attr(src_line.get("bbox")), CONFIDENCE=src_line.get("confidence"),
                 # han: giữ dòng gốc (số thứ tự "1.", dấu ASCII) để segmentation nhận tiêu đề; vie thì không,
                 # vì dòng gốc của vie có chữ Hán.
-                RAW_TEXT=src_line["text"] if layer == "han" and src_line["text"] != text else None)
+                # Dòng đã sửa tay: KHÔNG ghi RAW_TEXT, vì segmentation đọc RAW_TEXT của luồng han trước text đã lọc
+                # (streams.load_stream) nên sửa tay dòng Hán trước đây không bao giờ tới được segmentation.
+                RAW_TEXT=(src_line["text"] if layer == "han" and src_line["text"] != text and src not in out.corrected
+                          else None))
         runs = add(page_el, "RUNS")
         size = run.get("image_size") or [None, None]
         run_el = add(runs, "RUN", KEY=run.get("key"), CREATED_AT=run.get("created_at"),
@@ -324,8 +328,10 @@ def build_layer(layout: DataLayout, layer: str, pages: list[int], *, force: bool
         if layer == "han" and len(out.filtered.kept) == 1:
             drop_lone_han(layout, page, out, vie_prefs, lone_han_min_vie_lines)
         if fixes.get(page):     # sửa tay (03_ocr/corrections): áp sau lọc, theo thứ tự trong file
+            before = dict(out.filtered.kept)
             page_log = ocr_corrections.apply_page(out.filtered.kept, out.filtered.rejected, out.src_lines,
                                                   fixes[page])
+            out.corrected = {src for src, text in out.filtered.kept if before.get(src) != text}
             for rec in page_log:
                 level = logging.INFO if rec["status"] in ("applied", "deleted") else logging.WARNING
                 log.log(level, "[%s] sửa tay %s (hàng %d): %s", layer, rec["line_id"], rec["row"], rec["status"])

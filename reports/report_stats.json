@@ -1,6 +1,6 @@
 {
- "generated_at": "2026-11-29T16:20:09+00:00",
- "git_head": "301e6d1",
+ "generated_at": "2026-12-03T09:33:24+00:00",
+ "git_head": "1596577",
  "works": {
   "CPO_17": {
    "source": {
@@ -24,6 +24,7 @@
      "cells_with_tab_or_newline": 0,
      "empty_han_rows": 0,
      "tsv_equals_xlsx": true,
+     "tsv_xlsx_diff_cells": 0,
      "filled": {
       "Dịch âm": 477,
       "Dịch nghĩa": 0,
@@ -90,7 +91,7 @@
   "CPO_18": {
    "source": {
     "title": "Sưu tầm và khảo luận tác phẩm chữ Hán của người Việt Nam trước thế kỷ X (Trần Nghĩa)",
-    "package_dir": "CV6_CPO_18",
+    "package_dir": "CV06_CPO_18",
     "format": "PDF scan",
     "file": "01_sources/CPO18.pdf",
     "sha256": "02097c62708a086d9c83e3ca404e3fef187c217e9efb6a40e3586612e2233396",
@@ -111,62 +112,62 @@
      "xlsx": "E:/Projects/han-viet-corpus/data/CPO_18/07_export/CPO_18_parallel.xlsx",
      "tsv": "E:/Projects/han-viet-corpus/data/CPO_18/07_export/CPO_18_parallel.tsv",
      "errors": [],
-     "rows": 1081,
+     "rows": 1082,
      "cells_with_tab_or_newline": 0,
      "empty_han_rows": 0,
      "tsv_equals_xlsx": true,
+     "tsv_xlsx_diff_cells": 0,
      "filled": {
-      "Dịch âm": 1072,
-      "Dịch nghĩa": 1035,
+      "Dịch âm": 1074,
+      "Dịch nghĩa": 1036,
       "Dịch thơ": 4
      },
      "viet_text_repeated_in_rows": {
       "Dịch âm": 4,
-      "Dịch nghĩa": 2,
+      "Dịch nghĩa": 3,
       "Dịch thơ": 0
      }
     },
     "rebuilt_equals_file": true,
     "orphans": {
-     "am:merged_next:translation": 3,
-     "am:merged_prev:translation": 8,
-     "am:dropped:name": 1,
+     "am:merged_prev:translation": 9,
+     "am:merged_next:translation": 2,
      "nghia:merged_prev:translation": 21,
      "nghia:dropped:name": 1,
      "nghia:merged_next:translation": 2
     },
-    "rows": 1081,
+    "rows": 1082,
     "multi_han_rows": 74,
-    "han_sentences": 1178,
+    "han_sentences": 1180,
     "filled": {
-     "am": 1072,
-     "nghia": 1035,
+     "am": 1074,
+     "nghia": 1036,
      "tho": 4
     },
     "empty": {
      "am": {
-      "bead_1_0": 9
+      "bead_1_0": 8
      },
      "nghia": {
       "bead_1_0": 45,
       "no_layer": 1
      },
      "tho": {
-      "no_layer": 1069,
+      "no_layer": 1070,
       "bead_1_0": 8
      }
     },
-    "viet_cells": 2111,
+    "viet_cells": 2114,
     "members": {
      "tv1": {
-      "rows": 1081,
+      "rows": 1082,
       "multi_han_rows": 74,
       "filled": {
-       "am": 1072,
-       "nghia": 1035,
+       "am": 1074,
+       "nghia": 1036,
        "tho": 4
       },
-      "viet_cells": 2111
+      "viet_cells": 2114
      }
     }
    },
@@ -177,7 +178,7 @@
      "lines_kept": 1351,
      "lines_raw": 8975,
      "xml_lines": 1351,
-     "corrections_applied": 0,
+     "corrections_applied": 1,
      "corrections_deleted": 0
     },
     "vie": {
@@ -189,7 +190,7 @@
      "corrections_applied": 8,
      "corrections_deleted": 17
     },
-    "corrections_rows": 25,
+    "corrections_rows": 26,
     "reocr_pages": [
      208,
      286,
@@ -201,8 +202,8 @@
    "segmentation": {
     "documents": 71,
     "sentences": {
-     "han": 1178,
-     "am": 1196,
+     "han": 1180,
+     "am": 1197,
      "nghia": 1168,
      "tho": 8
     },
@@ -235,47 +236,56 @@
    },
    "alignment": {
     "han-am": {
-     "beads": 1137,
+     "beads": 1138,
      "kinds": {
-      "1-1": 1004,
+      "1-1": 1007,
       "1-n": 61,
       "n-1": 46,
-      "0-1": 12,
-      "1-0": 12,
+      "1-0": 11,
+      "0-1": 11,
       "n-m": 2
      },
-     "low_score": 37,
+     "low_score": 36,
      "one_one_equal_han_syllables": {
-      "equal": 901,
-      "of": 1004,
-      "ratio": 0.8974
+      "equal": 905,
+      "of": 1007,
+      "ratio": 0.8987
      }
     },
     "han-nghia": {
-     "beads": 1124,
+     "beads": 1125,
      "kinds": {
-      "1-1": 898,
-      "1-n": 85,
-      "n-1": 64,
+      "1-1": 899,
+      "1-n": 84,
+      "n-1": 65,
       "1-0": 53,
       "0-1": 24
      },
      "low_score": 179
     },
     "han-tho": {
-     "beads": 1178,
+     "beads": 1180,
      "kinds": {
-      "1-0": 1170,
+      "1-0": 1172,
       "1-1": 8
      },
      "low_score": 0
+    },
+    "lab_tool": {
+     "alignment_positions": 16612,
+     "primary_match_count": 14999,
+     "similarity_count": 117,
+     "hannom_error_count": 1496,
+     "match_rate": 0.9099446183481821,
+     "mismatch_rate": 0.09005538165181796,
+     "file_date": "2026-12-03"
     }
    }
   },
   "CPO_19": {
    "source": {
     "title": "Ngô Thì Nhậm Toàn Tập - Tập III",
-    "package_dir": "CV6_CPO_19",
+    "package_dir": "CV06_CPO_19",
     "format": "PDF scan",
     "file": "01_sources/NgoThiNhamToanTap3_LamGiang.pdf",
     "sha256": "07b443fda96ca3f3491f0fc7031bbeeca428f9127228167f620dd0513c2501a0",
@@ -296,14 +306,15 @@
      "xlsx": "E:/Projects/han-viet-corpus/data/CPO_19/07_export/CPO_19_parallel.xlsx",
      "tsv": "E:/Projects/han-viet-corpus/data/CPO_19/07_export/CPO_19_parallel.tsv",
      "errors": [],
-     "rows": 3041,
+     "rows": 3027,
      "cells_with_tab_or_newline": 0,
      "empty_han_rows": 0,
      "tsv_equals_xlsx": true,
+     "tsv_xlsx_diff_cells": 0,
      "filled": {
-      "Dịch âm": 2991,
-      "Dịch nghĩa": 3016,
-      "Dịch thơ": 594
+      "Dịch âm": 3017,
+      "Dịch nghĩa": 3001,
+      "Dịch thơ": 581
      },
      "viet_text_repeated_in_rows": {
       "Dịch âm": 4,
@@ -313,46 +324,46 @@
     },
     "rebuilt_equals_file": true,
     "orphans": {
-     "am:dropped:name": 9,
-     "am:merged_next:translation": 15,
+     "am:dropped:name": 5,
+     "am:merged_next:translation": 14,
      "am:merged_prev:translation": 50,
-     "nghia:merged_prev:translation": 58,
-     "nghia:merged_next:translation": 68,
+     "nghia:merged_prev:translation": 48,
+     "nghia:merged_next:translation": 67,
      "tho:merged_next:translation": 2,
      "tho:dropped:name": 3,
      "tho:dropped:nghia_leak": 1
     },
-    "rows": 3041,
-    "multi_han_rows": 638,
-    "han_sentences": 3712,
+    "rows": 3027,
+    "multi_han_rows": 650,
+    "han_sentences": 3713,
     "filled": {
-     "am": 2991,
-     "nghia": 3016,
-     "tho": 594
+     "am": 3017,
+     "nghia": 3001,
+     "tho": 581
     },
     "empty": {
      "am": {
-      "bead_1_0": 50
+      "bead_1_0": 10
      },
      "nghia": {
-      "bead_1_0": 25
+      "bead_1_0": 26
      },
      "tho": {
-      "no_layer": 2434,
+      "no_layer": 2433,
       "bead_1_0": 13
      }
     },
-    "viet_cells": 6601,
+    "viet_cells": 6599,
     "members": {
      "tv2": {
-      "rows": 2152,
-      "multi_han_rows": 552,
+      "rows": 2138,
+      "multi_han_rows": 564,
       "filled": {
-       "am": 2102,
-       "nghia": 2128,
-       "tho": 594
+       "am": 2128,
+       "nghia": 2113,
+       "tho": 581
       },
-      "viet_cells": 4824
+      "viet_cells": 4822
      },
      "tv3": {
       "rows": 889,
@@ -378,13 +389,13 @@
     "vie": {
      "pages_with_run": 820,
      "pages_with_lines": 813,
-     "lines_kept": 11434,
+     "lines_kept": 11426,
      "lines_raw": 14987,
-     "xml_lines": 11434,
+     "xml_lines": 11426,
      "corrections_applied": 0,
-     "corrections_deleted": 0
+     "corrections_deleted": 3
     },
-    "corrections_rows": 0,
+    "corrections_rows": 3,
     "reocr_pages": [
      102
     ]
@@ -392,9 +403,9 @@
    "segmentation": {
     "documents": 270,
     "sentences": {
-     "han": 3712,
-     "am": 3745,
-     "nghia": 3443,
+     "han": 3713,
+     "am": 3785,
+     "nghia": 3411,
      "tho": 849
     },
     "dropped": {
@@ -403,8 +414,9 @@
       "editorial_note": 9
      },
      "am": {
-      "duplicate_line": 3,
-      "footnote": 2
+      "editorial_note": 10,
+      "footnote": 5,
+      "duplicate_line": 3
      },
      "nghia": {
       "footnote": 52,
@@ -417,61 +429,61 @@
    },
    "alignment": {
     "han-am": {
-     "beads": 3705,
+     "beads": 3701,
      "kinds": {
-      "1-1": 3400,
+      "1-1": 3445,
       "1-n": 87,
-      "0-1": 74,
-      "1-0": 69,
+      "0-1": 69,
       "n-1": 68,
+      "1-0": 25,
       "n-m": 7
      },
-     "low_score": 77,
+     "low_score": 70,
      "one_one_equal_han_syllables": {
-      "equal": 3224,
-      "of": 3400,
-      "ratio": 0.9482
+      "equal": 3272,
+      "of": 3445,
+      "ratio": 0.9498
      }
     },
     "han-nghia": {
-     "beads": 3236,
+     "beads": 3212,
      "kinds": {
-      "1-1": 2319,
-      "n-1": 576,
-      "1-n": 183,
-      "0-1": 126,
-      "1-0": 28,
+      "1-1": 2295,
+      "n-1": 588,
+      "1-n": 180,
+      "0-1": 115,
+      "1-0": 30,
       "n-m": 4
      },
-     "low_score": 665
+     "low_score": 636
     },
     "han-tho": {
-     "beads": 3711,
+     "beads": 3712,
      "kinds": {
-      "1-0": 2876,
+      "1-0": 2877,
       "1-1": 815,
       "1-n": 8,
       "0-1": 6,
       "n-1": 4,
       "n-m": 2
      },
-     "low_score": 113
+     "low_score": 111
     },
     "lab_tool": {
-     "alignment_positions": 60520,
-     "primary_match_count": 55541,
-     "similarity_count": 489,
-     "hannom_error_count": 4490,
-     "match_rate": 0.9258096497025776,
-     "mismatch_rate": 0.07419035029742234,
-     "file_date": "2026-11-26"
+     "alignment_positions": 60840,
+     "primary_match_count": 56397,
+     "similarity_count": 495,
+     "hannom_error_count": 3948,
+     "match_rate": 0.9351084812623274,
+     "mismatch_rate": 0.06489151873767258,
+     "file_date": "2026-12-03"
     }
    }
   },
   "CPO_20": {
    "source": {
     "title": "Tổng Tập Văn học Việt Nam - Tập 8 (Thơ văn Phan Huy Ích)",
-    "package_dir": "CV6_CPO_20",
+    "package_dir": "CV06_CPO_20",
     "format": "PDF scan",
     "file": "01_sources/Tong Tap Van Hoc Viet Nam 08.pdf",
     "sha256": "1c0845a265f70364d80c892a22638de8a7415a57ee9b4213fcf6bda053472cfc",
@@ -492,14 +504,15 @@
      "xlsx": "E:/Projects/han-viet-corpus/data/CPO_20/07_export/CPO_20_parallel.xlsx",
      "tsv": "E:/Projects/han-viet-corpus/data/CPO_20/07_export/CPO_20_parallel.tsv",
      "errors": [],
-     "rows": 1544,
+     "rows": 1535,
      "cells_with_tab_or_newline": 0,
      "empty_han_rows": 0,
      "tsv_equals_xlsx": true,
+     "tsv_xlsx_diff_cells": 0,
      "filled": {
-      "Dịch âm": 1303,
-      "Dịch nghĩa": 1297,
-      "Dịch thơ": 928
+      "Dịch âm": 1299,
+      "Dịch nghĩa": 1284,
+      "Dịch thơ": 930
      },
      "viet_text_repeated_in_rows": {
       "Dịch âm": 1,
@@ -509,53 +522,52 @@
     },
     "rebuilt_equals_file": true,
     "orphans": {
-     "am:merged_next:translation": 18,
-     "am:dropped:name": 17,
+     "am:merged_next:translation": 10,
+     "am:dropped:name": 10,
      "am:merged_prev:translation": 36,
      "am:dropped:note": 5,
-     "nghia:merged_prev:translation": 65,
+     "nghia:merged_prev:translation": 50,
      "nghia:merged_next:translation": 2,
-     "nghia:dropped:biography": 4,
-     "tho:merged_prev:translation": 25,
-     "tho:merged_next:translation": 3,
+     "nghia:dropped:biography": 3,
+     "tho:merged_next:translation": 5,
+     "tho:merged_prev:translation": 12,
      "tho:dropped:nghia_leak": 4,
-     "tho:dropped:name": 6,
-     "tho:dropped:note": 2,
-     "tho:dropped:biography": 2
+     "tho:dropped:name": 4,
+     "tho:dropped:note": 2
     },
-    "rows": 1544,
-    "multi_han_rows": 821,
-    "han_sentences": 2453,
+    "rows": 1535,
+    "multi_han_rows": 828,
+    "han_sentences": 2451,
     "filled": {
-     "am": 1303,
-     "nghia": 1297,
-     "tho": 928
+     "am": 1299,
+     "nghia": 1284,
+     "tho": 930
     },
     "empty": {
      "am": {
       "bead_1_0": 12,
-      "no_layer": 229
+      "no_layer": 224
      },
      "nghia": {
-      "bead_1_0": 24,
+      "bead_1_0": 28,
       "no_layer": 223
      },
      "tho": {
-      "no_layer": 609,
+      "no_layer": 598,
       "bead_1_0": 7
      }
     },
-    "viet_cells": 3528,
+    "viet_cells": 3513,
     "members": {
      "tv4": {
-      "rows": 1544,
-      "multi_han_rows": 821,
+      "rows": 1535,
+      "multi_han_rows": 828,
       "filled": {
-       "am": 1303,
-       "nghia": 1297,
-       "tho": 928
+       "am": 1299,
+       "nghia": 1284,
+       "tho": 930
       },
-      "viet_cells": 3528
+      "viet_cells": 3513
      }
     }
    },
@@ -593,12 +605,12 @@
     ]
    },
    "segmentation": {
-    "documents": 221,
+    "documents": 222,
     "sentences": {
-     "han": 2453,
-     "am": 2243,
-     "nghia": 1570,
-     "tho": 1793
+     "han": 2451,
+     "am": 2233,
+     "nghia": 1524,
+     "tho": 1779
     },
     "dropped": {
      "han": {
@@ -606,7 +618,7 @@
       "bibliographic_note": 1
      },
      "am": {
-      "footnote": 25
+      "footnote": 19
      },
      "nghia": {
       "footnote": 5
@@ -618,61 +630,61 @@
    },
    "alignment": {
     "han-am": {
-     "beads": 2499,
+     "beads": 2482,
      "kinds": {
-      "1-1": 1997,
-      "1-0": 340,
-      "0-1": 76,
-      "1-n": 56,
+      "1-1": 2004,
+      "1-0": 332,
+      "0-1": 61,
+      "1-n": 55,
       "n-1": 21,
       "n-m": 9
      },
-     "low_score": 77,
+     "low_score": 75,
      "one_one_equal_han_syllables": {
-      "equal": 1938,
-      "of": 1997,
-      "ratio": 0.9705
+      "equal": 1948,
+      "of": 2004,
+      "ratio": 0.9721
      }
     },
     "han-nghia": {
-     "beads": 1652,
+     "beads": 1627,
      "kinds": {
-      "n-1": 782,
-      "1-1": 406,
-      "1-0": 275,
-      "1-n": 115,
-      "0-1": 71,
+      "n-1": 789,
+      "1-1": 394,
+      "1-0": 279,
+      "1-n": 107,
+      "0-1": 55,
       "n-m": 3
      },
-     "low_score": 616
+     "low_score": 602
     },
     "han-tho": {
-     "beads": 2479,
+     "beads": 2461,
      "kinds": {
-      "1-1": 1325,
-      "1-0": 938,
-      "1-n": 158,
-      "0-1": 42,
-      "n-1": 9,
+      "1-1": 1337,
+      "1-0": 927,
+      "1-n": 153,
+      "0-1": 27,
+      "n-1": 10,
       "n-m": 7
      },
-     "low_score": 325
+     "low_score": 288
     },
     "lab_tool": {
-     "alignment_positions": 26869,
-     "primary_match_count": 14255,
-     "similarity_count": 441,
-     "hannom_error_count": 12173,
-     "match_rate": 0.5469500167479251,
-     "mismatch_rate": 0.4530499832520749,
-     "file_date": "2026-11-26"
+     "alignment_positions": 16853,
+     "primary_match_count": 14496,
+     "similarity_count": 372,
+     "hannom_error_count": 1985,
+     "match_rate": 0.8822168159971518,
+     "mismatch_rate": 0.11778318400284815,
+     "file_date": "2026-12-03"
     }
    }
   },
   "CPO_26": {
    "source": {
     "title": "Cựu Đường thư, quyển 11–12: 卷十一·本紀第十一 代宗 (Bản kỷ đệ thập nhất – Đại Tông), 卷十二·本紀第十二 德宗上 (Bản kỷ đệ thập nhị – Đức Tông thượng)",
-    "package_dir": "CV6_CPO_26",
+    "package_dir": "CV06_CPO_26",
     "format": "TXT Hán–Việt đã dóng theo đoạn",
     "files": [
      {
@@ -716,6 +728,7 @@
      "cells_with_tab_or_newline": 0,
      "empty_han_rows": 0,
      "tsv_equals_xlsx": true,
+     "tsv_xlsx_diff_cells": 0,
      "filled": {
       "Dịch âm": 0,
       "Dịch nghĩa": 1958,
@@ -803,11 +816,11 @@
    "works": [
     "CPO_18"
    ],
-   "rows": 1081,
-   "viet_cells": 2111,
+   "rows": 1082,
+   "viet_cells": 2114,
    "filled": {
-    "am": 1072,
-    "nghia": 1035,
+    "am": 1074,
+    "nghia": 1036,
     "tho": 4
    },
    "meets_target_rows": false,
@@ -817,12 +830,12 @@
    "works": [
     "CPO_19"
    ],
-   "rows": 2152,
-   "viet_cells": 4824,
+   "rows": 2138,
+   "viet_cells": 4822,
    "filled": {
-    "am": 2102,
-    "nghia": 2128,
-    "tho": 594
+    "am": 2128,
+    "nghia": 2113,
+    "tho": 581
    },
    "meets_target_rows": true,
    "meets_target_cells": true
@@ -845,12 +858,12 @@
    "works": [
     "CPO_20"
    ],
-   "rows": 1544,
-   "viet_cells": 3528,
+   "rows": 1535,
+   "viet_cells": 3513,
    "filled": {
-    "am": 1303,
-    "nghia": 1297,
-    "tho": 928
+    "am": 1299,
+    "nghia": 1284,
+    "tho": 930
    },
    "meets_target_rows": false,
    "meets_target_cells": true
@@ -889,14 +902,14 @@
   ]
  ],
  "totals": {
-  "rows": 8101,
-  "viet_cells": 14675,
+  "rows": 8079,
+  "viet_cells": 14661,
   "filled": {
-   "am": 5843,
-   "nghia": 7306,
-   "tho": 1526
+   "am": 5867,
+   "nghia": 7279,
+   "tho": 1515
   },
-  "han_sentences": 9840,
+  "han_sentences": 9841,
   "pages_processed": 1632,
   "meets_group_rows": true,
   "meets_group_cells": true
@@ -904,16 +917,16 @@
  "evaluation": {
   "han-nghia": {
    "current": {
-    "strict_f1": 0.9181,
-    "row_acc": 0.9311,
-    "link_f1": 0.9535,
-    "gold_beads": 397
+    "strict_f1": 0.9221,
+    "row_acc": 0.9363,
+    "link_f1": 0.9582,
+    "gold_beads": 399
    },
    "length": {
-    "strict_f1": 0.7401,
-    "row_acc": 0.7916,
-    "link_f1": 0.8173,
-    "gold_beads": 397
+    "strict_f1": 0.7438,
+    "row_acc": 0.794,
+    "link_f1": 0.8185,
+    "gold_beads": 399
    },
    "gold_files": {
     "CPO_18": [
@@ -929,16 +942,16 @@
   },
   "han-tho": {
    "current": {
-    "strict_f1": 0.9574,
-    "row_acc": 0.9478,
-    "link_f1": 0.9673,
+    "strict_f1": 0.9604,
+    "row_acc": 0.9507,
+    "link_f1": 0.9713,
     "gold_beads": 336,
     "scope_docs": 33
    },
    "length": {
-    "strict_f1": 0.8035,
-    "row_acc": 0.7971,
-    "link_f1": 0.8054,
+    "strict_f1": 0.8242,
+    "row_acc": 0.8174,
+    "link_f1": 0.8261,
     "gold_beads": 336,
     "scope_docs": 33
    },
@@ -960,7 +973,7 @@
      "3_han_am_10pct": true
     },
     "han_am_within_10pct_share": 0.926,
-    "leak_share_max": 0.0
+    "leak_share_max": 0.0015
    },
    "CPO_19": {
     "pass_1_3": true,
@@ -969,8 +982,8 @@
      "2_leak_share": true,
      "3_han_am_10pct": true
     },
-    "han_am_within_10pct_share": 0.926,
-    "leak_share_max": 0.0017
+    "han_am_within_10pct_share": 0.941,
+    "leak_share_max": 0.0018
    },
    "CPO_20": {
     "pass_1_3": true,
@@ -979,8 +992,8 @@
      "2_leak_share": true,
      "3_han_am_10pct": true
     },
-    "han_am_within_10pct_share": 0.884,
-    "leak_share_max": 0.0036
+    "han_am_within_10pct_share": 0.909,
+    "leak_share_max": 0.0032
    }
   }
  },

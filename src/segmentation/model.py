@@ -128,3 +128,7 @@ class DocumentLayers:
     metadata_rows: list[dict]
     uncertain: list[dict]
     review: list[dict]
+    # chùm thơ tách thành từng bài (segmentation.layers.cluster_parts): mỗi bài con một DocumentLayers, id "<bài>.<k>"
+    children: list["DocumentLayers"] = field(default_factory=list)
+    document_id: str = ""
+    pages: list[int] = field(default_factory=list)

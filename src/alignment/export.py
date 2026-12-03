@@ -46,6 +46,29 @@ def sanitize(text: str) -> str:
     return re.sub(r"\s+", " ", text.replace("\t", " ").replace("\r", " ").replace("\n", " ")).strip()
 
 
+def write_raw_tsv(path: Path, header: list[str], rows) -> None:
+    """TSV THÔ: ô nối bằng một tab, dòng kết thúc LF, KHÔNG quoting kiểu CSV (ngoặc kép giữ nguyên văn), utf-8-sig.
+    Ô chứa tab / xuống dòng -> ValueError (không bao giờ bọc ngoặc để che). Đọc lại: tách theo tab là ra đúng ô."""
+    lines = []
+    for n, row in enumerate([header, *rows], 1):
+        cells = ["" if v is None else str(v) for v in row]
+        bad = [c for c in cells if "\t" in c or "\n" in c or "\r" in c]
+        if bad:
+            raise ValueError(f"{path.name} dòng {n}: ô chứa tab/xuống dòng: {bad[0][:60]!r}")
+        lines.append("\t".join(cells))
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", encoding="utf-8-sig", newline="") as f:
+        f.write("\n".join(lines) + "\n")
+
+
+def read_raw_tsv(path: Path) -> list[list[str]]:
+    """Đọc TSV thô (tách theo tab, bỏ BOM, bỏ dòng trống cuối file); không diễn giải ngoặc kép."""
+    lines = path.read_text(encoding="utf-8-sig").split("\n")
+    if lines and lines[-1] == "":
+        lines.pop()
+    return [ln.rstrip("\r").split("\t") for ln in lines]
+
+
 def validate_rows(rows: list[tuple[str, str]]) -> list[str]:
     errors = []
     for n, (han, vi) in enumerate(rows, 1):
@@ -259,18 +282,7 @@ def write_consolidated(path: Path, rows: list[tuple],  review: list[list]) -> No
     # 1. Export TSV
     tsv_path = path.with_suffix(".tsv")
     tsv_tmp = tsv_path.with_suffix(".tsv.tmp")
-    with tsv_tmp.open("w", encoding="utf-8-sig", newline="") as f:
-        writer = csv.writer(
-            f,
-            delimiter="\t",
-            quoting=csv.QUOTE_MINIMAL,
-            lineterminator="\n"
-        )
-        writer.writerow(headers)
-        writer.writerows([
-            ["" if value is None else str(value) for value in row]
-            for row in rows
-        ])
+    write_raw_tsv(tsv_tmp, headers, rows)          # không quoting: TSV đọc thô = XLSX
 
     # 2. Export XLSX
     wb = Workbook()
@@ -318,6 +330,10 @@ def verify_consolidated(path: Path, rows: list[tuple]) -> list[str]:
         errors.append(f"DONG_HANG có {ws.max_column} cột, kỳ vọng 4")
     if ws.max_row != len(rows) + 1:
         errors.append(f"DONG_HANG có {ws.max_row - 1} dòng, kỳ vọng {len(rows)}")
+    xlsx_cells = [["" if v is None else str(v) for v in r] for r in ws.iter_rows(values_only=True)]
+    tsv = path.with_suffix(".tsv")
+    if tsv.exists() and read_raw_tsv(tsv) != xlsx_cells:
+        errors.append("TSV (đọc thô, tách theo tab) khác XLSX")
     for n, row in enumerate(ws.iter_rows(min_row=2), 2):
         if any(c.data_type == "f" for c in row):
             errors.append("DONG_HANG có công thức")

@@ -518,7 +518,8 @@ def assign_document_unified(work_id: str, doc: Document, layer_cfg: dict, meta_c
             prev = current or last_layer
             nxt = title_next.get(prev or "")
             if (nxt and nxt not in started and body_lines.get(prev, 0) > 0
-                    and (keep_line is None or keep_line(nxt, ln))):
+                    and (keep_line is None or keep_line(nxt, ln))
+                    and am_body_is_reading(prev, grouped, am_detector)):
                 review.append(review_row(work_id, doc.id, nxt, "implicit_layer_start",
                                          [ln.page], ln.text, [ln.source_id]))
                 current = nxt
@@ -616,92 +617,335 @@ def assign_document_unified(work_id: str, doc: Document, layer_cfg: dict, meta_c
             review.append(review_row(work_id, doc.id, "nghia", "am_tail_split_to_nghia",
                                      sorted({x.page for x in tail}), tail[0].text, [tail[0].source_id]))
 
-    if verse_tho and "tho" not in grouped and grouped.get("am") and grouped.get("nghia"):
-        from src.segmentation.am_detect import verse_tho_split
-        ng = sorted(grouped["nghia"], key=lambda x: (x.page, x.index))
-        k = verse_tho_split([x.text for x in sorted(grouped["am"], key=lambda x: (x.page, x.index))],
-                            [x.text for x in ng])
-        if k:
-            grouped["nghia"], grouped["tho"] = ng[:k], ng[k:]
-            started.add("tho")
-            review.append(review_row(work_id, doc.id, "tho", "nghia_tail_split_to_tho",
-                                     sorted({x.page for x in ng[k:]}), ng[k].text, [ng[k].source_id]))
+    reading_path = getattr(am_detector, "path", None) or DEFAULT_READING_PATH
 
-    whole_excluded = False
-    if overrides:
-        from src.segmentation.overrides import apply_overrides
-        review.extend(apply_overrides(work_id, doc.id, grouped, implicit_am, list(overrides)))
-        whole_excluded = not grouped        # cả tài liệu bị gỡ: không báo thiếu lớp
-    verse_ids: set[str] = set()
-    if overrides and grouped.get("han"):
-        from src.segmentation.overrides import verse_line_ids
-        han_sorted = sorted(grouped["han"], key=lambda x: (x.page, x.index))
-        verse_ids, verse_review = verse_line_ids(work_id, doc.id, han_sorted, list(overrides))
-        review.extend(verse_review)
+    def _finish(doc_id: str, doc_pages: list[int], grouped: dict[str, list[OcrLine]],
+                implicit_am: list[OcrLine], forced_lines: set[int]) -> DocumentLayers:
+        """Phần cuối cho MỘT bài: tách dịch thơ, ghi đè, dựng LayerLine, metadata tiêu đề/tác giả.
+        `forced_lines`: id() các OcrLine chắc chắn là tiêu đề / tiểu đề (mốc đánh số, nhan đề chung chùm thơ)."""
+        forced_sources = {x.source_id for lines in grouped.values() for x in lines if id(x) in forced_lines}
+        for layer in ("am", "nghia", "tho"):
+            tail = trailing_title_lines(grouped.get(layer, []))
+            if tail:                              # nhan đề / tác giả của BÀI KẾ lọt vào cuối lớp Việt của bài này
+                drop = {id(x) for x in tail}
+                grouped[layer] = [x for x in grouped[layer] if id(x) not in drop]
+                for x in tail:
+                    review.append(review_row(work_id, doc_id, layer, "trailing_title_dropped", [x.page], x.text,
+                                             [x.source_id]))
+        if verse_tho and "tho" not in grouped and grouped.get("am") and grouped.get("nghia"):
+            from src.segmentation.am_detect import verse_tho_split
+            ng = sorted(grouped["nghia"], key=lambda x: (x.page, x.index))
+            am_body = [x.text for x in sorted(grouped["am"], key=lambda x: (x.page, x.index))
+                       if id(x) not in forced_lines]
+            ng_body = [x for x in ng if id(x) not in forced_lines]
+            k = verse_tho_split(am_body, [x.text for x in ng_body])
+            k = ng.index(ng_body[k]) if k is not None else None
+            if k:
+                grouped["nghia"], grouped["tho"] = ng[:k], ng[k:]
+                started.add("tho")
+                review.append(review_row(work_id, doc_id, "tho", "nghia_tail_split_to_tho",
+                                         sorted({x.page for x in ng[k:]}), ng[k].text, [ng[k].source_id]))
 
-    for n in names:
-        optional = bool(layer_cfg[n].get("optional")) or whole_excluded
-        if starts[n] and n not in started and not optional:
-            review.append(review_row(work_id, doc.id, n, "missing_heading",
-                                     doc.pages, ""))
-        elif n not in grouped and not optional:
-            review.append(review_row(work_id, doc.id, n, "missing_layer", doc.pages, ""))
+        whole_excluded = False
+        if overrides:
+            from src.segmentation.overrides import apply_overrides
+            review.extend(apply_overrides(work_id, doc_id, grouped, implicit_am, list(overrides)))
+            whole_excluded = not grouped        # cả tài liệu bị gỡ: không báo thiếu lớp
+        verse_ids: set[str] = set()
+        if overrides and grouped.get("han"):
+            from src.segmentation.overrides import verse_line_ids
+            han_sorted = sorted(grouped["han"], key=lambda x: (x.page, x.index))
+            verse_ids, verse_review = verse_line_ids(work_id, doc_id, han_sorted, list(overrides))
+            review.extend(verse_review)
 
-    lines_by_layer: dict[str, list[LayerLine]] = {}
-    for layer, items in grouped.items():
-        prefix = "S" if layer == "han" else "L"
-        ordered = sorted(items, key=lambda x: (x.page, x.index))
-        rows = []
-        for seq, ln in enumerate(ordered, 1):
-            rows.append(LayerLine(
-                id=f"{doc.id}.P{ln.page:04d}.{prefix}{seq:03d}", document_id=doc.id,
-                layer=layer, page=ln.page, text=ln.text, bbox=ln.bbox,
-                confidence=ln.confidence, writing_system=ln.writing_system,
-                source_ids=[ln.source_id],
-                flags=[VERSE_LINE_FLAG] if layer == "han" and ln.source_id in verse_ids else []))
-        lines_by_layer[layer] = rows
+        for n in names:
+            optional = bool(layer_cfg[n].get("optional")) or whole_excluded
+            if starts[n] and n not in started and not optional:
+                review.append(review_row(work_id, doc_id, n, "missing_heading",
+                                         doc_pages, ""))
+            elif n not in grouped and not optional:
+                review.append(review_row(work_id, doc_id, n, "missing_layer", doc_pages, ""))
 
-    metadata_rows: list[dict] = []
-    uncertain: list[dict] = []
-    for layer, rows in list(lines_by_layer.items()):
-        cfg_meta = metadata_config(layer, layer_cfg.get(layer, {}), meta_cfg or {})
-        raw = [RawLine(id=x.id, page=x.page, text=x.text, raw_text=x.text,
-                       source_ids=list(x.source_ids), document_id=x.document_id) for x in rows]
-        forced: frozenset[str] = frozenset()
-        zone_cfg = layer_cfg.get(layer, {}).get("title_zone") if layer == "han" else None
-        if zone_cfg:
-            forced = frozenset(rows[i].id for i in han_title_zone(rows, **zone_cfg))
-            for x in rows:
-                if x.id in forced:
-                    review.append(review_row(work_id, doc.id, layer, "han_title_zone_line", [x.page], x.text,
-                                             list(x.source_ids)))
-        kept, md = classify_leading_block(raw, cfg_meta, layer, doc.id, forced)
-        kept_ids = {r.id for r in kept}
-        lines_by_layer[layer] = [x for x in rows if x.id in kept_ids]
-        if not lines_by_layer[layer]:
-            del lines_by_layer[layer]
-        row = md.to_row(work_id, layer)
-        metadata_rows.append(row)
-        for u in row.get("uncertain", []):
-            uncertain.append(u)
-            review.append(review_row(work_id, doc.id, layer,
-                                     "metadata_uncertain", u.get("pages", []),
-                                     u.get("text", ""), u.get("source_ids", [])))
-        by_id = {x.id: x for x in rows}
-        for ln, _ in md.restored:
-            src = by_id.get(ln.id)
-            review.append(review_row(work_id, doc.id, layer, "han_title_line_restored", [ln.page], ln.text,
-                                     list(src.source_ids) if src else []))
-    suspect = han_title_suspect(metadata_rows)
-    if suspect:
-        review.append(review_row(work_id, doc.id, "han", "han_title_suspect", suspect["pages"], suspect["text"]))
+        lines_by_layer: dict[str, list[LayerLine]] = {}
+        for layer, items in grouped.items():
+            prefix = "S" if layer == "han" else "L"
+            ordered = sorted(items, key=lambda x: (x.page, x.index))
+            rows = []
+            for seq, ln in enumerate(ordered, 1):
+                rows.append(LayerLine(
+                    id=f"{doc_id}.P{ln.page:04d}.{prefix}{seq:03d}", document_id=doc_id,
+                    layer=layer, page=ln.page, text=ln.text, bbox=ln.bbox,
+                    confidence=ln.confidence, writing_system=ln.writing_system,
+                    source_ids=[ln.source_id],
+                    flags=[VERSE_LINE_FLAG] if layer == "han" and ln.source_id in verse_ids else []))
+            lines_by_layer[layer] = rows
 
-    return DocumentLayers(lines=lines_by_layer, headings=headings,
-                          metadata_rows=metadata_rows, uncertain=uncertain, review=review)
+        metadata_rows: list[dict] = []
+        uncertain: list[dict] = []
+        han_title_text = ""
+        for layer, rows in sorted(lines_by_layer.items(), key=lambda kv: kv[0] != "han"):   # han trước am
+            cfg_meta = metadata_config(layer, layer_cfg.get(layer, {}), meta_cfg or {})
+            raw = [RawLine(id=x.id, page=x.page, text=x.text, raw_text=x.text,
+                           source_ids=list(x.source_ids), document_id=x.document_id) for x in rows]
+            forced: frozenset[str] = frozenset(x.id for x in rows if x.source_ids and
+                                               x.source_ids[0] in forced_sources)
+            if layer == "am":                      # nhan đề âm kiểu Title Case: khớp âm đọc nhan đề Hán cùng bài
+                forced = forced | frozenset(rows[i].id for i in am_title_lines([x.text for x in rows],
+                                                                                  han_title_text, reading_path))
+            zone_cfg = layer_cfg.get(layer, {}).get("title_zone") if layer == "han" else None
+            if zone_cfg:
+                forced = forced | frozenset(rows[i].id for i in han_title_zone(rows, **zone_cfg))
+                for x in rows:
+                    if x.id in forced:
+                        review.append(review_row(work_id, doc_id, layer, "han_title_zone_line", [x.page], x.text,
+                                                 list(x.source_ids)))
+            kept, md = classify_leading_block(raw, cfg_meta, layer, doc_id, forced)
+            kept_ids = {r.id for r in kept}
+            lines_by_layer[layer] = [x for x in rows if x.id in kept_ids]
+            if not lines_by_layer[layer]:
+                del lines_by_layer[layer]
+            if layer == "han":
+                han_title_text = "".join(o.text for o in md.fields if o.field in ("title", "author"))
+            row = md.to_row(work_id, layer)
+            metadata_rows.append(row)
+            for u in row.get("uncertain", []):
+                uncertain.append(u)
+                review.append(review_row(work_id, doc_id, layer,
+                                         "metadata_uncertain", u.get("pages", []),
+                                         u.get("text", ""), u.get("source_ids", [])))
+            by_id = {x.id: x for x in rows}
+            for ln, _ in md.restored:
+                src = by_id.get(ln.id)
+                review.append(review_row(work_id, doc_id, layer, "han_title_line_restored", [ln.page], ln.text,
+                                         list(src.source_ids) if src else []))
+        suspect = han_title_suspect(metadata_rows)
+        if suspect:
+            review.append(review_row(work_id, doc_id, "han", "han_title_suspect", suspect["pages"], suspect["text"]))
+
+        return DocumentLayers(lines=lines_by_layer, headings=headings,
+                              metadata_rows=metadata_rows, uncertain=uncertain, review=review)
+
+    parts = cluster_parts(grouped)
+    if parts:
+        children = []
+        for k, part in enumerate(parts, 1):
+            child_id = f"{doc.id}.{k}"
+            pages = sorted({x.page for lines in part.values() for x in lines})
+            ids = {id(x) for lines in part.values() for x in lines}
+            review.append(review_row(work_id, child_id, "", "cluster_split", pages,
+                                     next((x.text for x in part.get("han", []) if subtitle_number("han", x.text)),
+                                          ""), []))
+            children.append((child_id, pages, part, [x for x in implicit_am if id(x) in ids]))
+        forced_all = set()
+        for _cid, _pages, part, _imp in children:
+            forced_all |= subtitle_lines(part, first_part=_cid.endswith(".1"))
+        main_review, out = review, []
+        for child_id, pages, part, imp in children:
+            review = []
+            res = _finish(child_id, pages, part, imp, forced_all)
+            res.document_id, res.pages, res.headings = child_id, pages, []
+            out.append(res)
+        redistribute_tho(out, [c[2] for c in children], forced_all, main_review, work_id)
+        return DocumentLayers(lines={}, headings=headings, metadata_rows=[], uncertain=[], review=main_review,
+                              children=out)
+    return _finish(doc.id, doc.pages, grouped, implicit_am, subtitle_lines(grouped, first_part=False))
 
 
 TITLE_ZONE_MAX_ROWS = 4
 TITLE_ZONE_MIN_ROWS = 4                          # cần đủ dòng để trung vị chiều cao có nghĩa
+
+
+
+# --------------------------------------------------------------------------- #
+# Tiểu đề đánh số và chùm thơ (nhận xét TA 2026-12-03, CPO_20.026 tr.57-59)
+# --------------------------------------------------------------------------- #
+HAN_SUBTITLE_MARK_RE = re.compile(r"^\s*[（(]\s*([一二三四五六七八九十]+)\s*[）)]")
+AM_SUBTITLE_MARK_RE = re.compile(r"^\s*[(（]\s*(nhất|nhị|tam|tứ|ngũ|lục|thất|bát|cửu|thập)\s*[)）]\s*$",
+                                 re.IGNORECASE)
+ROMAN_SUBTITLE_MARK_RE = re.compile(r"^\s*(I|II|III|IV|V|VI|VII|VIII|IX|X)\s*\.?\s*$")
+_HAN_NUM = {c: i for i, c in enumerate("一二三四五六七八九十", 1)}
+_AM_NUM = {w: i for i, w in enumerate(("nhất", "nhị", "tam", "tứ", "ngũ", "lục", "thất", "bát", "cửu", "thập"), 1)}
+_ROMAN_NUM = {r: i for i, r in enumerate(("I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"), 1)}
+SUBTITLE_MAX_WORDS = 12
+TRANSLATOR_LINE_RE = re.compile(r"^[^.,;:!?]{2,40}\s+dịch\s*\.?\s*$")
+DEFAULT_READING_PATH = "resources/han_viet.tsv"
+AM_TITLE_MAX_LINES = 4
+AM_TITLE_MIN_COVER = 0.6
+
+
+def subtitle_number(layer: str, text: str) -> int | None:
+    """Số thứ tự của dòng mốc tiểu đề: Hán "（一）題天行圖", âm "(Nhất)", nghĩa/thơ "VI". Không phải mốc -> None."""
+    text = unicodedata.normalize("NFC", text)
+    if layer == "han":
+        m = HAN_SUBTITLE_MARK_RE.match(text)
+        return _HAN_NUM.get(m.group(1)) if m and len(m.group(1)) == 1 else None
+    m = AM_SUBTITLE_MARK_RE.match(text)
+    if m:
+        return _AM_NUM.get(m.group(1).lower())
+    m = ROMAN_SUBTITLE_MARK_RE.match(text)
+    return _ROMAN_NUM.get(m.group(1)) if m else None
+
+
+def _title_like(text: str) -> bool:
+    probe = text.strip()
+    return (bool(probe) and len(probe.split()) <= SUBTITLE_MAX_WORDS
+            and not re.search(r"[.,;:!?…]\s*$", probe) and not NOTE_ENTRY_RE.match(probe))
+
+
+def _ordered(lines):
+    return sorted(lines, key=lambda x: (x.page, x.index))
+
+
+def cluster_parts(grouped: dict[str, list]) -> list[dict[str, list]] | None:
+    """Chùm thơ có tiểu đề đánh số ở MỌI lớp (Hán （一）（六）, âm (Nhất)(Lục), nghĩa I/VI) -> mỗi bài một phần.
+    Chỉ tách khi lớp Hán có >= 2 mốc khác nhau và mọi lớp am/nghia đang có đều mang ĐÚNG dãy số đó (thiếu hay lệch
+    là không tách, giữ nguyên như cũ). Dòng trước mốc đầu (nhan đề chung) thuộc phần 1; lớp khác (tho) để ở phần cuối,
+    `redistribute_tho` chia lại sau."""
+    han = _ordered(grouped.get("han", []))
+    marks = {layer: [(i, subtitle_number(layer, x.text)) for i, x in enumerate(_ordered(grouped.get(layer, [])))
+                     if subtitle_number(layer, x.text)] for layer in ("han", "am", "nghia")}
+    nums = [n for _, n in marks["han"]]
+    if len(nums) < 2 or len(set(nums)) != len(nums) or not han:
+        return None
+    for layer in ("am", "nghia"):
+        if grouped.get(layer) and [n for _, n in marks[layer]] != nums:
+            return None
+    parts: list[dict[str, list]] = [{} for _ in nums]
+    for layer, lines in grouped.items():
+        ordered = _ordered(lines)
+        if layer in marks:
+            idx = [i for i, _ in marks[layer]]
+            for k, begin in enumerate(idx):
+                stop = idx[k + 1] if k + 1 < len(idx) else len(ordered)
+                parts[k][layer] = ordered[0 if k == 0 else begin:stop]
+        else:
+            parts[-1][layer] = ordered
+    return parts
+
+
+def subtitle_lines(grouped: dict[str, list], first_part: bool) -> set[int]:
+    """id() các dòng chắc chắn là tiêu đề của một bài: dòng mốc tiểu đề ở đầu lớp và dòng tiêu đề ngay sau nó (lớp
+    Việt), cộng các dòng trước mốc (nhan đề chung) ở phần đầu của chùm thơ. Cả hai phía cùng vào metadata."""
+    out: set[int] = set()
+    for layer in ("han", "am", "nghia"):
+        ordered = _ordered(grouped.get(layer, []))
+        for i, x in enumerate(ordered[:AM_TITLE_MAX_LINES + 2]):
+            if layer == "han" and (len(x.text.strip()) > 16 or re.search("[，。！？；：]", x.text)):
+                continue                                  # mốc Hán phải là dòng tiêu đề ngắn, không phải thân văn
+            if subtitle_number(layer, x.text):
+                if first_part:
+                    out |= {id(y) for y in ordered[:i]}
+                out.add(id(x))
+                if layer != "han" and i + 1 < len(ordered) and _title_like(ordered[i + 1].text):
+                    out.add(id(ordered[i + 1]))
+                break
+    return out
+
+
+def am_body_is_reading(layer: str | None, grouped: dict[str, list], am_detector) -> bool:
+    """Luật `title_next` (nhan đề VIẾT HOA sau thân âm mở lớp nghĩa) chỉ áp khi phần âm đã gán THẬT là phiên âm
+    của chữ Hán trong bài (am_detect.reading_match >= min_match). Nếu không, phần "thân âm" chỉ là rác OCR / bính âm
+    bịa / mục chú thích nằm ngay sau tiêu đề PHIÊN ÂM, và nhan đề viết hoa đó là nhan đề của PHIÊN ÂM, không phải của
+    dịch nghĩa (CPO_19.162 tr.349, CPO_19.050 tr.112, CPO_20.067 tr.158-159: cả phiên âm thật rơi vào lớp nghĩa).
+    Không có bộ nhận diện (am_detection không cấu hình) hoặc lớp trước không phải am: giữ hành vi cũ."""
+    if layer != "am" or am_detector is None or not grouped.get("han"):
+        return True
+    from src.ocr.script_filter import CJK_IDEOGRAPH_RE
+    from src.segmentation.am_detect import NOTE_LINE_RE, SYLLABLE_RE, load_folded_readings, reading_match
+    am_texts = [x.text for x in grouped.get("am", [])]
+    body = [t for t in am_texts if not NOTE_LINE_RE.match(t)]
+    if am_texts and not body:
+        return False                              # "thân âm" toàn mục chú thích: chưa có phiên âm nào
+    han_texts = [x.text for x in grouped["han"]]
+    n_han = sum(len(CJK_IDEOGRAPH_RE.findall(t)) for t in han_texts)
+    n_am = sum(len(SYLLABLE_RE.findall(t)) for t in body)
+    if n_han >= 20 and n_am < AM_DONE_SHARE * n_han:
+        return False                              # phiên âm mới được một mẩu (CPO_19.050: 9 âm tiết / 190 chữ)
+    score = reading_match(han_texts, am_texts, load_folded_readings(am_detector.path))
+    return score is None or score >= am_detector.min_match
+
+
+AM_DONE_SHARE = 0.5          # title_next: phần âm đã gán phải >= 50% số chữ Hán của bài (phiên âm đã xong)
+
+
+TRAILING_TITLE_MAX_LINES = 3
+TRAILING_BIO_MAX_LINES = 12
+
+
+def trailing_title_lines(lines: list) -> list:
+    """Dòng CUỐI lớp Việt của một bài là nhan đề / tên tác giả viết hoa (kiểu metadata) của bài kế tiếp: CPO_20.079
+    "… Ngô Linh Ngọc dịch || NGUYỄN ĐỀ", CPO_20.155 "… Nguyễn Văn Tú dịch || NGÔ THÌ CHÍ". Phía Hán nhan đề bài kế đã
+    vào metadata của bài kế, nên phía Việt không được để lại ở bài trước (hàng cuối bài sẽ chứa nhan đề bài sau).
+    Tối đa TRAILING_TITLE_MAX_LINES dòng, và lớp phải còn ít nhất một dòng nội dung."""
+    from src.cleaning.metadata import _vi_metadata_like
+    ordered = _ordered(lines)
+    # Sau dòng người dịch cuối cùng ("Ngô Linh Ngọc dịch"), tên/nhan đề VIẾT HOA mở khối tiểu sử tác giả hoặc bài của
+    # phần kế tiếp (CPO_20.079: "NGUYỄN ĐỀ" + 4 đoạn tiểu sử): gỡ từ đó tới hết lớp.
+    last_tr = max((i for i, x in enumerate(ordered) if TRANSLATOR_LINE_RE.match(x.text)), default=None)
+    if (last_tr is not None and 0 < last_tr + 1 < len(ordered) and _vi_metadata_like(ordered[last_tr + 1].text)
+            and len(ordered) - last_tr - 1 <= TRAILING_BIO_MAX_LINES):
+        return ordered[last_tr + 1:]
+    out = []
+    for x in reversed(ordered):
+        if len(out) >= TRAILING_TITLE_MAX_LINES or TRANSLATOR_LINE_RE.match(x.text) or not _vi_metadata_like(x.text):
+            break
+        out.append(x)
+    return out if len(out) < len(ordered) else []
+
+
+def am_title_lines(am_texts: list[str], han_title: str, reading_path: str) -> list[int]:
+    """Chỉ số các dòng âm đầu bài là NHAN ĐỀ viết kiểu Title Case ("Dữ Đạo Cao Pháp Sư Thư (II)", CPO_18.005): dòng
+    không chấm câu, <= SUBTITLE_MAX_WORDS từ, và >= AM_TITLE_MIN_COVER âm tiết là cách đọc Hán-Việt của chữ trong nhan
+    đề / tác giả Hán của cùng bài. Phía Hán đã tách nhan đề vào metadata nên phía âm phải tách theo."""
+    if not han_title or not am_texts:
+        return []
+    from src.segmentation.am_detect import SYLLABLE_RE, _readings_of, fold, load_folded_readings
+    readings = load_folded_readings(reading_path)
+    pool: set[str] = set()
+    for c in han_title:
+        pool |= _readings_of(readings, c)
+    out = []
+    for i, t in enumerate(am_texts[:AM_TITLE_MAX_LINES]):
+        sy = [fold(x) for x in SYLLABLE_RE.findall(t) if not ROMAN_SUBTITLE_MARK_RE.match(x)]
+        hit = sum(1 for x in sy if x in pool)
+        if _title_like(t) and len(sy) >= 2 and hit >= 2 and hit / len(sy) >= AM_TITLE_MIN_COVER:
+            out.append(i)
+            continue
+        break
+    return out
+
+
+def redistribute_tho(children: list, parts: list[dict[str, list]], forced: set[int],
+                     review: list[dict], work_id: str) -> None:
+    """Chùm thơ: dịch thơ của các bài thường in liền nhau ở cuối (CPO_20.026: 8 dòng thơ sau dịch nghĩa bài VI).
+    Nếu tổng số dòng thơ (bỏ dòng "X dịch") = tổng số dòng Hán thân bài của các phần thì chia lại theo thứ tự, mỗi
+    phần đúng số dòng Hán của nó; không khớp thì giữ nguyên và ghi review `cluster_tho_unsplit`."""
+    children_lines = [c.lines for c in children]
+    doc_ids = [c.document_id for c in children]
+    tho = [ln for c in children_lines for ln in c.get("tho", [])]
+    if not tho:
+        return
+    han_counts = [sum(1 for x in p.get("han", []) if id(x) not in forced) for p in parts]
+    verse = [ln for ln in tho if not TRANSLATOR_LINE_RE.match(ln.text)]
+    if len(verse) != sum(han_counts):
+        review.append(review_row(work_id, doc_ids[-1], "tho", "cluster_tho_unsplit",
+                                 sorted({x.page for x in tho}), f"{len(verse)} dòng thơ / {han_counts} dòng Hán", []))
+        return
+    pos = 0
+    for k, c in enumerate(children_lines):
+        take = verse[pos:pos + han_counts[k]]
+        pos += han_counts[k]
+        if k == len(children_lines) - 1:
+            take = take + [ln for ln in tho if TRANSLATOR_LINE_RE.match(ln.text)]
+        rows = []
+        for seq, ln in enumerate(take, 1):
+            rows.append(LayerLine(id=f"{doc_ids[k]}.P{ln.page:04d}.L{seq:03d}", document_id=doc_ids[k], layer="tho",
+                                  page=ln.page, text=ln.text, bbox=ln.bbox, confidence=ln.confidence,
+                                  writing_system=ln.writing_system, source_ids=list(ln.source_ids), flags=list(ln.flags)))
+        if rows:
+            c["tho"] = rows
+        else:
+            c.pop("tho", None)
 
 
 def _height(line: LayerLine) -> int | None:

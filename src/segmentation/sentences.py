@@ -82,6 +82,13 @@ def build_stream(lines: list[RawLine], layer: str) -> tuple[str, list[int]]:
     return "".join(chars), owner
 
 
+def is_salutation_line(text: str) -> bool:
+    """Dòng Hán ngắn (<= 8 ký tự) chỉ là lời chào đầu thư, KHÔNG có dấu kết câu: "李淼和南"."""
+    from src.cleaning.metadata import HAN_SALUTATION_RE
+    t = text.strip()
+    return 0 < len(t) <= 8 and t[-1] not in HAN_TERMINATORS and bool(HAN_SALUTATION_RE.search(t))
+
+
 def split_han(text: str) -> list[tuple[int, int]]:
     """Tách câu Hán dựa trên HAN_TERMINATORS và HAN_CLOSERS."""
     spans: list[tuple[int, int]] = []
@@ -344,12 +351,17 @@ def make_sentences(work_id: str, layer: str, lines: list[RawLine],
                 for k in range(start, end):
                     emit(lines[k].text, [k])
                 continue
-        text, owner = build_stream(group, layer)
-        spans = split_han(text) if layer == "han" else split_vi(text, cfg)
-        for a, b in spans:
-            idxs = sorted({start + o for o in owner[a:b] if o >= 0})
-            if idxs:
-                emit(text[a:b], idxs)
+        # Lớp Hán: dòng lời chào đầu thư không dấu câu ("李淼和南", CPO_18.005) là MỘT câu, như phía Việt ("Lý Miễu
+        # xin kính lễ!") và như bài .003 có dấu ("李淼和南！"); không nối vào câu thân bài phía sau.
+        cuts = [start, *(k + 1 for k in range(start, end - 1)
+                         if layer == "han" and is_salutation_line(lines[k].text)), end]
+        for lo, hi in zip(cuts, cuts[1:]):
+            text, owner = build_stream(lines[lo:hi], layer)
+            spans = split_han(text) if layer == "han" else split_vi(text, cfg)
+            for a, b in spans:
+                idxs = sorted({lo + o for o in owner[a:b] if o >= 0})
+                if idxs:
+                    emit(text[a:b], idxs)
 
     return sentences, dropped
 

@@ -3,7 +3,7 @@
   "work_id": "CPO_19",
   "layer": "vie",
   "engine": "qwen",
-  "built_at": "2026-11-28T19:29:40+00:00",
+  "built_at": "2026-12-03T09:17:17+00:00",
   "xml": "03_ocr/ocr_raw/vie.xml",
   "text_dir": "03_ocr/ocr_raw_text/vie",
   "totals": {
@@ -11,13 +11,13 @@
     "pages_with_run": 820,
     "pages_with_lines": 813,
     "n_src": 14987,
-    "n_kept": 11434,
-    "n_dropped": 3553,
+    "n_kept": 11426,
+    "n_dropped": 3561,
     "cjk_removed": 69830,
-    "n_rejected": 12,
+    "n_rejected": 20,
     "n_merged_units": 0,
     "n_corrections_applied": 0,
-    "n_corrections_deleted": 0,
+    "n_corrections_deleted": 3,
     "n_corrections_skipped": 0
   },
   "filter": {
@@ -26,7 +26,32 @@
   },
   "corrections": {
     "file": "03_ocr/corrections/corrections.tsv",
-    "log": []
+    "log": [
+      {
+        "row": 2,
+        "line_id": "vie.P0112.S012",
+        "editor": "Claude (đối chiếu ảnh trang PDF)",
+        "date": "2026-12-03",
+        "status": "deleted",
+        "old": "Chồng"
+      },
+      {
+        "row": 3,
+        "line_id": "vie.P0112.S013",
+        "editor": "Claude (đối chiếu ảnh trang PDF)",
+        "date": "2026-12-03",
+        "status": "deleted",
+        "old": "Thần quân quý thịnh"
+      },
+      {
+        "row": 4,
+        "line_id": "vie.P0112.S014",
+        "editor": "Claude (đối chiếu ảnh trang PDF)",
+        "date": "2026-12-03",
+        "status": "deleted",
+        "old": "Đi ý Táo Nguyên Quyến"
+      }
+    ]
   },
   "warnings": [
     "P0013: vie mất 38% dòng không phải Hán sau lọc (16/42)",
@@ -1752,13 +1777,29 @@
       "key": "ad7c6ddcb99631002c0e8519ab09b6f85acfdef6047ac148fd30337c9ad2e816",
       "raw": "03_ocr/raw/0112.json",
       "n_src": 31,
-      "n_kept": 21,
-      "n_dropped": 10,
+      "n_kept": 18,
+      "n_dropped": 13,
       "cjk_removed": 49,
-      "n_rejected": 0,
+      "n_rejected": 3,
       "n_src_non_han": 21,
-      "n_dropped_non_han": 1,
-      "rejected": [],
+      "n_dropped_non_han": 3,
+      "rejected": [
+        {
+          "src_line": 12,
+          "reason": "correction_delete",
+          "text": "Chồng"
+        },
+        {
+          "src_line": 13,
+          "reason": "correction_delete",
+          "text": "Thần quân quý thịnh"
+        },
+        {
+          "src_line": 14,
+          "reason": "correction_delete",
+          "text": "Đi ý Táo Nguyên Quyến"
+        }
+      ],
       "merged": []
     },
     {
@@ -3864,13 +3905,18 @@
       "key": "acb4d604df118e984c1d8c77a4ff31fb9b09cf5e89e1abe65f9ed6e9f262b36f",
       "raw": "03_ocr/raw/qwen/0242.json",
       "n_src": 26,
-      "n_kept": 15,
-      "n_dropped": 11,
+      "n_kept": 14,
+      "n_dropped": 12,
       "cjk_removed": 58,
-      "n_rejected": 2,
+      "n_rejected": 3,
       "n_src_non_han": 17,
-      "n_dropped_non_han": 2,
+      "n_dropped_non_han": 3,
       "rejected": [
+        {
+          "src_line": 21,
+          "reason": "pinyin",
+          "text": "Shuò Nán shì jiè dié yíng shū"
+        },
         {
           "src_line": 22,
           "reason": "pinyin",
@@ -5459,13 +5505,34 @@
       "key": "bea0001abf502b224b455a8a22ce9567472ac903ce55da6dab2f0fda5e6881f6",
       "raw": "03_ocr/raw/qwen/0349.json",
       "n_src": 30,
-      "n_kept": 21,
-      "n_dropped": 9,
+      "n_kept": 17,
+      "n_dropped": 13,
       "cjk_removed": 58,
-      "n_rejected": 0,
+      "n_rejected": 4,
       "n_src_non_han": 21,
-      "n_dropped_non_han": 0,
-      "rejected": [],
+      "n_dropped_non_han": 4,
+      "rejected": [
+        {
+          "src_line": 18,
+          "reason": "pinyin",
+          "text": "Tian Feng Ji Rong Yi Zai Zuo"
+        },
+        {
+          "src_line": 19,
+          "reason": "pinyin",
+          "text": "Hai Men Er Shu Pan Jia Xiang"
+        },
+        {
+          "src_line": 20,
+          "reason": "pinyin",
+          "text": "Jian You Qing Shi Nan Xiang Wei"
+        },
+        {
+          "src_line": 21,
+          "reason": "pinyin",
+          "text": "Du De Lan Feng Dao Cao Tang"
+        }
+      ],
       "merged": []
     },
     {

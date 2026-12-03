@@ -3,7 +3,7 @@
   "work_id": "CPO_18",
   "layer": "han",
   "engine": "paddlevl",
-  "built_at": "2026-11-28T19:28:25+00:00",
+  "built_at": "2026-12-03T08:37:54+00:00",
   "xml": "03_ocr/ocr_raw/han.xml",
   "text_dir": "03_ocr/ocr_raw_text/han",
   "totals": {
@@ -16,7 +16,7 @@
     "cjk_removed": 0,
     "n_rejected": 213,
     "n_merged_units": 12,
-    "n_corrections_applied": 0,
+    "n_corrections_applied": 1,
     "n_corrections_deleted": 0,
     "n_corrections_skipped": 0
   },
@@ -26,7 +26,17 @@
   },
   "corrections": {
     "file": "03_ocr/corrections/corrections.tsv",
-    "log": []
+    "log": [
+      {
+        "row": 27,
+        "line_id": "han.P0234.S006",
+        "editor": "Claude (đối chiếu ảnh trang PDF)",
+        "date": "2026-12-03",
+        "status": "applied",
+        "old": "鑒觀：鞠躬讚誦，咸足屈道。覽復往況，彌覩淵",
+        "new": "鑒觀：鞠躬讚誦，咸足屈道。覽復往況，彌覩淵賾。"
+      }
+    ]
   },
   "warnings": [
     "P0206: trang có run paddlevl nhưng không ra dòng Hán nào",

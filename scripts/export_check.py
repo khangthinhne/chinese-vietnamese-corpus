@@ -79,20 +79,18 @@ def row_ids(work: str, rows) -> list[str]:
 
 def write_tsv_from_xlsx(xlsx: Path) -> Path:
     """<name>.tsv từ sheet DONG_HANG, cùng định dạng với export (utf-8-sig, tab, LF, dòng tiêu đề)."""
-    import csv
     from openpyxl import load_workbook
-    ws = load_workbook(xlsx)["DONG_HANG"]
+    from src.alignment.export import write_raw_tsv
+    rows = [["" if v is None else str(v) for v in row]
+            for row in load_workbook(xlsx)["DONG_HANG"].iter_rows(values_only=True)]
     tsv = xlsx.with_suffix(".tsv")
-    with tsv.open("w", encoding="utf-8-sig", newline="") as fh:
-        w = csv.writer(fh, delimiter="\t", quoting=csv.QUOTE_MINIMAL, lineterminator="\n")
-        for row in ws.iter_rows(values_only=True):
-            w.writerow(["" if v is None else str(v) for v in row])
+    write_raw_tsv(tsv, rows[0], rows[1:])          # không quoting
     return tsv
 
 
 def check_files(xlsx: Path, tsv: Path) -> dict:
-    import csv
     from openpyxl import load_workbook
+    from src.alignment.export import read_raw_tsv
     out: dict = {"xlsx": xlsx.as_posix(), "tsv": tsv.as_posix(), "errors": []}
     if not xlsx.exists() or not tsv.exists():
         out["errors"].append("thiếu file")
@@ -112,15 +110,17 @@ def check_files(xlsx: Path, tsv: Path) -> dict:
         out["errors"].append("hàng không đủ 4 cột")
     bad = sum(1 for r in body for v in r if "\t" in v or "\n" in v or "\r" in v)
     empty_han = sum(1 for r in body if not r[0].strip())
-    with tsv.open(encoding="utf-8-sig", newline="") as fh:
-        tsv_rows = list(csv.reader(fh, delimiter="\t"))
+    tsv_rows = read_raw_tsv(tsv)                   # đọc THÔ: tách theo tab, không diễn giải ngoặc kép
     same = tsv_rows == cells
+    diff_cells = (sum(1 for a, b in zip(tsv_rows, cells) for x, y in zip(a, b) if x != y)
+                  + sum(abs(len(a) - len(b)) for a, b in zip(tsv_rows, cells))
+                  + 4 * abs(len(tsv_rows) - len(cells)))
     dup = {}
     for k, name in enumerate(HEADER4[1:], 1):
         c = Counter(r[k] for r in body if r[k].strip())
         dup[name] = sum(1 for v in c.values() if v > 1)
     out.update({"rows": len(body), "cells_with_tab_or_newline": bad, "empty_han_rows": empty_han,
-                "tsv_equals_xlsx": same, "filled": {name: sum(1 for r in body if r[k].strip())
+                "tsv_equals_xlsx": same, "tsv_xlsx_diff_cells": diff_cells, "filled": {name: sum(1 for r in body if r[k].strip())
                                                     for k, name in enumerate(HEADER4[1:], 1)},
                 "viet_text_repeated_in_rows": dup})
     if bad:

@@ -226,19 +226,24 @@ def run(args) -> None:
                 assigned = assign_document_unified(args.work_id, doc, layer_cfg, meta_cfg)
             else:
                 assigned = assign_document(args.work_id, doc, layer_cfg, meta_cfg)
-            layer_rows.update({k: layer_rows.get(k, []) + v for k, v in assigned.lines.items()})
             headings.extend(assigned.headings)
-            for row in assigned.metadata_rows:
-                metadata_rows.setdefault(row["layer"], []).append(row)
             review.extend(doc.review)
             review.extend(assigned.review)
             if doc.heading:
                 headings.append({"work_id": args.work_id, "document_id": doc.id,
                                  "layer": "document", "kind": "document_start", **doc.heading})
-            doc_rows.append({"work_id": args.work_id, "document_id": doc.id,
-                             "pages": doc.pages, "heading": doc.heading,
-                             "layers": {k: len(v) for k, v in assigned.lines.items()},
-                             "status": "ok"})
+            # chùm thơ có tiểu đề đánh số ở mọi lớp được tách thành từng bài con "<bài>.<k>" (layers.cluster_parts)
+            for part in assigned.children or [assigned]:
+                part_id = part.document_id or doc.id
+                layer_rows.update({k: layer_rows.get(k, []) + v for k, v in part.lines.items()})
+                for row in part.metadata_rows:
+                    metadata_rows.setdefault(row["layer"], []).append(row)
+                if part is not assigned:
+                    review.extend(part.review)
+                doc_rows.append({"work_id": args.work_id, "document_id": part_id,
+                                 "pages": part.pages or doc.pages, "heading": doc.heading,
+                                 "layers": {k: len(v) for k, v in part.lines.items()},
+                                 "status": "ok" if part is assigned else "cluster_part"})
 
     if streams_mode:
         for ov in doc_overrides:

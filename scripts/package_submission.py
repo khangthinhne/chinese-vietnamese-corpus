@@ -10,10 +10,12 @@ Gói (<MA_DE_TAI> = CV06, người dùng chốt 2026-11-30):
         02_ocr_tho/han/, viet/        TXT OCR thô từng trang NNNN.txt (03_ocr/ocr_raw_text/han, vie), trang trong phạm vi
         03_text_sach/                 05_cleaning/text: han.txt, viet_am.txt, viet_nghia.txt, viet_tho.txt, mapping.tsv
         04_dong_hang/                 07_export: <W>_parallel.tsv/.xlsx, <W>_parallel_orphans.tsv; dich_am_lab/ (nếu có)
-    CV06_CPO_17/                      (nguồn web, không OCR: bỏ 02_ocr_tho, các thư mục sau lùi một số)
-        01_nguon/han/han.html, 01_nguon/viet/viet.html (+ nguon.md)
-        02_text_sach/, 03_dong_hang/
-    TU_KIEM_TRA/                      reports/self_check/*.xlsx
+    CV06_CPO_17/, CV06_CPO_26/        (nguồn văn bản, không OCR) cùng bộ số thư mục:
+        01_nguon/han/, 01_nguon/viet/ (+ nguon.md); 02_ocr_tho/README.md "nguồn văn bản, không OCR";
+        03_text_sach/, 04_dong_hang/
+    notes.xlsx                        docs/notes.tsv: chỗ bản dịch/bản Hán sai khác (Guideline: ghi notes, không sửa)
+    TU_KIEM_TRA/                      reports/self_check/*.xlsx; v2/ = reports/self_check_v2/*.xlsx (chấm theo hàng)
+Mọi tên file trong gói là ASCII không dấu (ascii_name), zip ghi tên UTF-8; verify báo lỗi nếu còn tên ngoài ASCII.
 Nếu zip > --max-mb: đóng gói lại không kèm PDF (01_nguon/ chỉ còn nguon.md). Sau khi đóng gói: giải nén vào thư mục tạm,
 kiểm file dóng hàng (scripts/export_check.check_files), tìm chuỗi nhạy cảm (đường dẫn máy, token) trong file văn bản
 và trong XML bên trong .xlsx/.docx.
@@ -38,13 +40,52 @@ sys.path.insert(0, str(REPO / "scripts"))
 from export_check import check_files  # noqa: E402
 
 WORKS = ("CPO_17", "CPO_18", "CPO_19", "CPO_20", "CPO_26")
-TEXT_WORKS = ("CPO_17", "CPO_26")              # nguồn văn bản, không OCR: không có 02_ocr_tho, thư mục sau lùi một số
+TEXT_WORKS = ("CPO_17", "CPO_26")              # nguồn văn bản, không OCR: 02_ocr_tho chỉ có README
 TOPIC = "CV06"                                  # mã đề tài
 # MSSV: nhóm trưởng trước, rồi các thành viên theo thứ tự danh sách đăng ký (tên zip: <MA_DE_TAI>_<MSV1>_..._<MSV4>.zip)
 MEMBER_IDS = ("24125104", "24125071", "24125040", "24125027")
 FORBIDDEN = re.compile(r"[A-Za-z]:\\\\?(?:Users|Projects|claude_scratch)|KIMHANNOM|HF_TOKEN|hf_[A-Za-z0-9]{20,}|"
                        r"api[_-]?key|/c/Users/", re.IGNORECASE)
 TEXT_EXT = {".txt", ".tsv", ".md", ".json", ".html", ".csv", ".xml"}
+
+
+NOTES_TSV = REPO / "docs" / "notes.tsv"
+NOTES_HEADER = ["Mã tác phẩm", "Tên tác phẩm", "Câu Hán", "Câu Việt", "Lỗi", "Chỉnh sửa"]
+
+
+def ascii_name(name: str) -> str:
+    """Tên file ASCII không dấu: bỏ dấu (NFD), đ -> d, khoảng trắng -> _, chỉ giữ [A-Za-z0-9._-]
+    ("Tong Tap Van Hoc Viet Nam 08.pdf" -> "Tong_Tap_Van_Hoc_Viet_Nam_08.pdf", "Sưu tầm.pdf" -> "Suu_tam.pdf")."""
+    import unicodedata
+    s = unicodedata.normalize("NFD", name.replace("đ", "d").replace("Đ", "D"))
+    s = "".join(c for c in s if not unicodedata.combining(c))
+    s = re.sub(r"\s+", "_", s)
+    return re.sub(r"[^A-Za-z0-9._-]", "", s) or "file"
+
+
+def copy_ascii(src: Path, dst_dir: Path) -> Path:
+    dst = dst_dir / ascii_name(src.name)
+    shutil.copy2(src, dst)
+    return dst
+
+
+def write_notes(path: Path) -> int:
+    """docs/notes.tsv -> notes.xlsx (sheet NOTES, các cột theo Guideline). Trả số dòng ghi chú."""
+    from openpyxl import Workbook
+    rows = []
+    if NOTES_TSV.exists():
+        lines = NOTES_TSV.read_text(encoding="utf-8").splitlines()
+        rows = [ln.split("\t") for ln in lines[1:] if ln.strip()]
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "NOTES"
+    ws.append(NOTES_HEADER)
+    for r in rows:
+        ws.append((r + [""] * len(NOTES_HEADER))[:len(NOTES_HEADER)])
+    for col, width in zip("ABCDEF", (12, 28, 40, 50, 60, 40)):
+        ws.column_dimensions[col].width = width
+    wb.save(path)
+    return len(rows)
 
 
 def parse_pages(spec: str | None) -> set[int]:
@@ -114,14 +155,14 @@ def build_tree(root: Path, with_pdf: bool, rep: Path | None = None) -> list[str]
             for sub, pat in (("han", "*.han.txt"), ("viet", "*.viet.txt")):
                 (src_dir / sub).mkdir()
                 for f in sorted((data / "01_source" / sub).glob(pat)):
-                    shutil.copy2(f, src_dir / sub / f.name)
+                    copy_ascii(f, src_dir / sub)
         elif w == "CPO_17":
             # web: 01_nguon/han/han.html, 01_nguon/viet/viet.html; không OCR nên không có 02_ocr_tho
             for sub, name in (("han", "han.html"), ("viet", "viet.html")):
                 (src_dir / sub).mkdir()
                 f = data / "01_sources" / name
                 if f.exists():
-                    shutil.copy2(f, src_dir / sub / name)
+                    copy_ascii(f, src_dir / sub)
                 else:
                     (src_dir / sub / "README.md").write_text(
                         f"Chưa có {name}: đặt vào data/CPO_17/01_sources/{name} rồi chạy lại "
@@ -129,10 +170,16 @@ def build_tree(root: Path, with_pdf: bool, rep: Path | None = None) -> list[str]
                     notes.append(f"CPO_17: thiếu data/CPO_17/01_sources/{name}")
         elif with_pdf:
             pdf = REPO / "data" / w / info["meta"]["layers"]["pages"]["source"]["path"]
-            shutil.copy2(pdf, src_dir / pdf.name)
+            copy_ascii(pdf, src_dir)
         (src_dir / "nguon.md").write_text(nguon_md(w, info, with_pdf), encoding="utf-8")
-        if w not in TEXT_WORKS:
-            ocr = base / "02_ocr_tho"
+        ocr = base / "02_ocr_tho"
+        if w in TEXT_WORKS:
+            ocr.mkdir()
+            (ocr / "README.md").write_text(
+                f"{w}: nguồn văn bản (đã có sẵn chữ Hán và bản dịch dạng văn bản), không OCR; thư mục này để trống "
+                "để giữ cùng bộ số thư mục 01_nguon / 02_ocr_tho / 03_text_sach / 04_dong_hang với các tác phẩm khác.\n",
+                encoding="utf-8")
+        else:
             keep = parse_pages(info["pages"])
             for src_layer, dst_layer in (("han", "han"), ("vie", "viet")):
                 d = ocr / dst_layer
@@ -140,11 +187,9 @@ def build_tree(root: Path, with_pdf: bool, rep: Path | None = None) -> list[str]
                 for f in sorted((data / "03_ocr" / "ocr_raw_text" / src_layer).glob("*.txt")):
                     if f.stem.isdigit() and int(f.stem) in keep:
                         shutil.copy2(f, d / f.name)
-        # CPO_17 không có bước OCR: các thư mục sau lùi một số (02_text_sach, 03_dong_hang)
-        n_text, n_align = ("02", "03") if w in TEXT_WORKS else ("03", "04")
-        clean = base / f"{n_text}_text_sach"
+        clean = base / "03_text_sach"
         shutil.copytree(data / "05_cleaning" / "text", clean)
-        out = base / f"{n_align}_dong_hang"
+        out = base / "04_dong_hang"
         out.mkdir(parents=True)
         for suffix in (".tsv", ".xlsx", "_orphans.tsv"):
             f = data / "07_export" / f"{w}_parallel{suffix}"
@@ -156,16 +201,23 @@ def build_tree(root: Path, with_pdf: bool, rep: Path | None = None) -> list[str]
             (out / "dich_am_lab").mkdir()
             for f in lab_files:
                 shutil.copy2(f, out / "dich_am_lab" / f.name)
+            ran = date.fromtimestamp(max(f.stat().st_mtime for f in lab_files)).isoformat()
             (out / "dich_am_lab" / "README.md").write_text(
-                "Minh chứng dóng Hán–âm bằng tool Levenshtein của Lab (file màu và thống kê match_rate). Chạy ngày "
-                "2026-11-26 trên dữ liệu trước vòng sửa tách lớp cuối; số câu có thể khác file 04_dong_hang.\n",
-                encoding="utf-8")
+                "Minh chứng dóng Hán–âm bằng tool Levenshtein của Lab (file màu và thống kê match_rate), "
+                f"chạy ngày {ran} (python -m src.alignment.lab_han_am --work-id {w}).\n", encoding="utf-8")
         else:
             notes.append(f"{w}: không có minh chứng tool Lab")
     tk = root / "TU_KIEM_TRA"
     tk.mkdir()
     for f in sorted((REPO / "reports" / "self_check").glob("CPO_*_self_check.xlsx")):
         shutil.copy2(f, tk / f.name)
+    v2 = sorted((REPO / "reports" / "self_check_v2").glob("CPO_*.xlsx"))
+    if v2:
+        (tk / "v2").mkdir()
+        for f in v2:
+            shutil.copy2(f, tk / "v2" / f.name)
+    n_notes = write_notes(root / "notes.xlsx")
+    notes.append(f"notes.xlsx: {n_notes} dòng")
     return notes
 
 
@@ -179,9 +231,10 @@ def make_zip(root: Path, zip_path: Path) -> None:
 
 
 def verify(zip_path: Path) -> dict:
-    res: dict = {"files": 0, "forbidden": [], "parallel": {}}
+    res: dict = {"files": 0, "forbidden": [], "parallel": {}, "non_ascii_names": []}
     with tempfile.TemporaryDirectory() as tmp:
         with zipfile.ZipFile(zip_path) as z:
+            res["non_ascii_names"] = [n for n in z.namelist() if not n.isascii() or " " in n]
             z.extractall(tmp)
         for f in Path(tmp).rglob("*"):
             if not f.is_file():
@@ -237,7 +290,7 @@ def main(argv=None) -> int:
     res["with_pdf"] = with_pdf
     res["notes"] = notes
     print(json.dumps(res, ensure_ascii=False, indent=1))
-    ok = not res["forbidden"] and all(not v["errors"] and v["tsv_equals_xlsx"] for v in res["parallel"].values())
+    ok = not res["forbidden"] and not res["non_ascii_names"] and all(not v["errors"] and v["tsv_equals_xlsx"] for v in res["parallel"].values())
     return 0 if ok else 1
 
 

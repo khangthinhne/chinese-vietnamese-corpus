@@ -1,4 +1,4 @@
-# Trạng thái dự án (cập nhật 2026-11-29)
+# Trạng thái dự án (cập nhật 2026-12-03)
 
 Đọc file này đầu mỗi phiên làm việc mới. Chi tiết nằm trong các báo cáo ở `reports/`.
 
@@ -24,6 +24,24 @@
 - `scripts/eval_ocr_cer.py` -> `reports/ocr_cer_20261130.json`: so văn bản sau OCR + làm sạch với bản hiệu đính tay của
   bộ dóng tay (50 trang/tác phẩm CPO_18–20). Hán CER 6,8%; Việt CER 4,0% / WER 7,8% (chỉ câu khớp chuẩn: Hán 5,0%,
   Việt 2,0% / 5,6%). Đã đưa vào báo cáo mục 5 (vẫn 4 trang). Không khai báo dùng AI (người dùng: không yêu cầu).
+
+## Sửa theo nhận xét người kiểm (TA), 2026-12-03 (nhánh `fix/review-ta`, báo cáo `reports/review_ta_20261203.md`)
+- TA chấm 14 hàng/work: CPO_19 lỗi 5, CPO_20 lỗi 6 (> 30%). Đã sửa tận gốc 3 chỗ TA chỉ (CPO_18 dòng 73-75, CPO_19
+  1131-1132, CPO_20 121-124) và quét lỗi cùng loại trên toàn bộ (`scripts/scan_row_errors.py`: 55 -> 31 hàng gắn cờ).
+- Nguyên nhân chung: dòng đầu bài (nhan đề, tiểu đề đánh số, lời chào, tác giả) xử lý khác nhau hai phía + lỗi OCR ở chỗ
+  chuyển lớp. Sửa ở `cleaning/metadata.py`, `segmentation/layers.py` (tách chùm thơ, nhan đề âm khớp âm đọc, gỡ nhan
+  đề/tiểu sử bài kế ở cuối lớp, `title_next` chỉ mở nghĩa khi phần âm khớp âm đọc), `segmentation/sentences.py`, `ocr/
+  script_filter.py` (bính âm Qwen bịa), `ocr/build_layers.py` (lỗi có sẵn: sửa tay dòng Hán không tới segmentation).
+- **Neo dóng** `configs/anchors/<W>_han-nghia.tsv` (`--opt anchors=...`, ràng buộc cứng trong DP, có lý do): dùng cho
+  CPO_18.005. Sửa tay OCR mới: CPO_18 `han.P0234.S006` (dòng mất `賾。`), CPO_19 `vie.P0112.S012-014` (Qwen bịa).
+- Export ghi TSV THÔ (không quoting); export_check so TSV đọc thô với XLSX (trước lệch 335/198/88 ô, nay 0).
+- Đã xuất lại `07_export` cả 5 work (CPO_17 chỉ dựng lại TSV, CPO_26 xuất lại): **8.079 hàng** (trước 8.101), 14.661
+  ô. Bộ chuẩn: han-nghia 0,922 / 0,936, han-tho 0,960 / 0,951. 3 cổng kiểm toán đạt. Tool Lab chạy lại 03/12
+  (match_rate 0,910 / 0,935 / 0,882), có `dich_am_lab` cho cả CPO_18.
+- Gói nộp: tên file ASCII, mọi work cùng `01_nguon/02_ocr_tho/03_text_sach/04_dong_hang`, `notes.xlsx` (từ
+  `docs/notes.tsv`), `TU_KIEM_TRA/v2/` = `reports/self_check_v2/<W>.xlsx` (50 hàng/work, chấm THEO HÀNG, người kiểm
+  khác người làm; **nhóm chưa chấm**).
+- Thử không tách câu nghĩa ở `;`: tụt còn ~7.579 hàng, đã bỏ.
 
 ## Quyết định đã chốt
 - **Định dạng nộp:** một file 4 cột `Hán | Dịch âm | Dịch nghĩa | Dịch thơ` cho mỗi tác phẩm, xuất bằng
@@ -67,7 +85,7 @@ Cả 3 work đạt cổng 1–3 (`scripts/audit_segmentation.py`):
 | CPO_20 | 0,865 | 2058 | |
 
 ## Tên gói nộp và file dóng hàng (người dùng chốt 2026-11-29)
-- Mã đề tài `CV6`; thư mục mỗi tác phẩm `CV6_CPO_xx` (xx = 17..20); file dóng hàng `CPO_xx_parallel.tsv/.xlsx`.
+- Mã đề tài `CV06`; thư mục mỗi tác phẩm `CV06_CPO_xx`; zip `CV06_<MSSV nhóm trưởng>_<MSSV thành viên>.zip`; file dóng hàng `CPO_xx_parallel.tsv/.xlsx`.
 - `python scripts/package_submission.py` dựng thư mục `submission/` (gitignore, có PDF > 100 MB) và
   `dist/CV6_submission_<ngày>.zip`. CPO_18–20: `01_nguon/` PDF gốc, `02_ocr_tho/han, viet/` từ
   `03_ocr/ocr_raw_text`, `03_text_sach/` từ `05_cleaning/text`, `04_dong_hang/` từ `07_export`. CPO_17 (web, không

@@ -56,6 +56,42 @@ def ngrams(tokens: list[str], max_n: int) -> Counter:
     return out
 
 
+def load_anchors(path: Path) -> list[dict]:
+    """Neo dóng (ghi đè trường hợp lẻ, có lý do): TSV cột document_id, han_prefix, tgt_prefix, reason. Câu Hán bắt
+    đầu bằng han_prefix và câu đích bắt đầu bằng tgt_prefix (cùng tài liệu) phải nằm chung một bead. Khoá theo văn bản
+    chứ không theo ID câu, vì ID đổi mỗi lần tách lại."""
+    rows = []
+    lines = path.read_text(encoding="utf-8").splitlines()
+    for n, line in enumerate(lines[1:], 2):
+        if not line.strip() or line.startswith("#"):
+            continue
+        cells = line.split("\t")
+        if len(cells) < 4 or not all(c.strip() for c in cells[:4]):
+            raise ValueError(f"{path}:{n}: cần 4 cột document_id, han_prefix, tgt_prefix, reason")
+        rows.append({"document_id": cells[0].strip(), "han": cells[1].strip(), "tgt": cells[2].strip(),
+                     "reason": cells[3].strip()})
+    return rows
+
+
+def resolve_anchors(anchors: list[dict], src, tgt) -> list[tuple[int, int]]:
+    """[(chỉ số câu Hán, chỉ số câu đích)] của các neo thuộc tài liệu này; neo không khớp đúng một câu mỗi phía thì
+    báo lỗi (không bỏ qua lặng lẽ)."""
+    if not anchors or not src:
+        return []
+    doc = src[0].document_id
+    out = []
+    for a in anchors:
+        if a["document_id"] != doc:
+            continue
+        si = [k for k, s in enumerate(src) if s.text.startswith(a["han"])]
+        ti = [k for k, t in enumerate(tgt) if t.text.startswith(a["tgt"])]
+        if len(si) != 1 or len(ti) != 1:
+            raise ValueError(f"Neo {doc} {a['han']!r} / {a['tgt']!r}: khớp {len(si)} câu Hán, {len(ti)} câu đích "
+                             "(cần đúng 1 mỗi phía); sửa configs/anchors")
+        out.append((si[0], ti[0]))
+    return out
+
+
 class OverlapScorer:
     """Dice có trọng số IDF giữa n-gram âm (bỏ dấu) của câu âm và câu nghĩa."""
 
@@ -121,6 +157,7 @@ class BertalignAligner(Aligner):
         "skip": (float, -0.1), "len_weight": (float, 0.5), "merge_penalty": (float, 0.0),
         "length_ratio": (float, 0.0),
         "bridge_weight": (float, 0.0), "bridge_file": (str, ""), "ngram_weights": (str, "1,2,3"),
+        "anchors": (str, ""),
     }
 
     def __init__(self, **opts):
@@ -129,6 +166,7 @@ class BertalignAligner(Aligner):
         self.work_ratio: float | None = self.opts["length_ratio"] or None
         self.bridge: dict[str, list[tuple[int, str]]] | None = None
         self.overlap: OverlapScorer | None = None
+        self.anchors: list[dict] = []
 
     def describe(self) -> dict:
         d = super().describe()
@@ -161,6 +199,10 @@ class BertalignAligner(Aligner):
                 self.work_ratio = lt / ls
                 log.info("Tỉ lệ độ dài %s/%s theo work = %.3f (%d tài liệu)", tgt_layer, src_layer,
                          self.work_ratio, len(both))
+        if self.opts["anchors"]:
+            path = Path(self.opts["anchors"].replace("{work}", layout.work_id))
+            self.anchors = load_anchors(path) if path.exists() else []
+            log.info("Neo dóng từ %s: %d neo", path, len(self.anchors))
         if self.opts["bridge_weight"] > 0:
             if src_layer != "han":
                 raise ValueError("Cầu nối âm chỉ dùng khi nguồn là lớp han")
@@ -232,7 +274,12 @@ class BertalignAligner(Aligner):
                 cache[key] = s
             return cache[key]
 
+        pinned = resolve_anchors(self.anchors, src, tgt)
+
         def cost(i0, i1, j0, j1):
+            for i, j in pinned:                   # neo: câu Hán i và câu đích j phải cùng một bead
+                if (i0 <= i < i1) != (j0 <= j < j1):
+                    return 1e9
             a, b = i1 - i0, j1 - j0
             if a == 0 or b == 0:
                 return -o["skip"]

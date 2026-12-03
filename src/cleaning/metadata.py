@@ -117,16 +117,35 @@ def _is_ocr_noise(text: str) -> bool:
     return meaningful / len(chars) < 0.55
 
 
+# Hậu tố của nhan đề không tính khi xét "viết hoa": ký hiệu khảo dị/chú thích "(a)", "(1)", "1", ghi chú năm
+# "(năm Đinh Mùi)" (CPO_19.043 "XÓM NÚI (a)", CPO_20.208 "TẾT NGUYÊN ĐÁN (năm Đinh Mùi)").
+_VI_TITLE_SUFFIX_RE = re.compile(r"(?:\s*[(\[][^()\[\]]{1,30}[)\]]|\s+\d{1,3})+\s*$")
+_VI_TITLE_MIN_UPPER_SHARE = 0.6
+
+
+def vi_title_probe(text: str) -> str:
+    return _VI_TITLE_SUFFIX_RE.sub("", text.strip()).strip()
+
+
+def _vi_mostly_upper(probe: str) -> bool:
+    """>= 60% số từ (có chữ cái) VIẾT HOA và >= 2 từ viết hoa: nhan đề kiểu "Khai Bút Ở QUÁN KHÁCH" (CPO_20.033)."""
+    words = [w for w in probe.split() if any(c.isalpha() for c in w)]
+    upper = [w for w in words if all(c.isupper() for c in w if c.isalpha()) and sum(c.isalpha() for c in w) >= 2]
+    capitalized = all(next(c for c in w if c.isalpha()).isupper() for w in words)
+    return len(upper) >= 2 and (len(upper) >= _VI_TITLE_MIN_UPPER_SHARE * len(words) or capitalized)
+
+
 def _vi_metadata_like(text: str) -> bool:
-    """Dòng kiểu tiêu đề/tác giả của lớp Việt: CHỮ HOA, không dấu kết câu, ngắn."""
-    probe = text.strip()
+    """Dòng kiểu tiêu đề/tác giả của lớp Việt: CHỮ HOA (hoặc đa số từ viết hoa), không dấu kết câu, ngắn. Hậu tố
+    "(a)", "(năm Đinh Mùi)", số chú thích không tính."""
+    probe = vi_title_probe(text)
     if not probe or len(probe) > _MAX_TITLE_VI:
         return False
     if not re.search(_VI_NAME, probe):
         return False
-    if any(c.islower() for c in probe):          # có chữ thường = dòng văn chính
+    if any(c.islower() for c in probe) and not _vi_mostly_upper(probe):   # có chữ thường = dòng văn chính
         return False
-    return not re.search(r"[.?!…;]$", probe)
+    return not re.search(r"[.?!…;,]$", probe)
 
 
 def _vi_author_shape(text: str, cfg: MetadataConfig) -> bool:
@@ -153,6 +172,12 @@ def _han_author_shape(text: str, cfg: MetadataConfig) -> bool:
     return (bool(probe) and len(probe) <= max_len
             and cjk_ratio(probe) >= 0.5
             and not re.search(f"[{re.escape(_HAN_BODY_PUNCT)}{re.escape('。！？；﹖﹕﹒')}]", probe))
+
+
+# Lời chào đầu thư (CPO_18.005 "李淼和南", .003 "李淼和南！"; phía Việt "Lý Miếu hòa nam!" / "Lý Miễu xin kính lễ!"):
+# là câu mở THÂN BÀI ở cả hai phía, không phải tên tác giả (trước đây dòng 4 chữ không dấu bị coi là tác giả nên phía
+# Hán mất câu chào còn phía Việt giữ, làm nghĩa cả bài trễ một hàng).
+HAN_SALUTATION_RE = re.compile(r"(?:和南|頓首|顿首|稽首|再拜)\s*[！!。.]?\s*$")
 
 
 def _body_start(text: str, han: bool) -> bool:
@@ -308,8 +333,13 @@ def _classify_document(doc_id: str, lines: list[RawLine], cfg: MetadataConfig, h
         if any(r.search(probe) for r in attr_res):
             attr_lines.append(ln)
             continue
-        if ln.id in forced_title_ids:             # vùng tiêu đề theo hình học (chữ to / dòng OCR bị xẻ đôi)
+        if ln.id in forced_title_ids:             # vùng tiêu đề theo hình học / nhan đề âm khớp nhan đề Hán
             block.append((ln, True))
+            continue
+        if han and HAN_SALUTATION_RE.search(probe):   # lời chào đầu thư: thân bài ở cả hai phía
+            flush()
+            state = "body"
+            kept.append(ln)
             continue
         if index in verse:                        # câu thơ mở đầu thân bài, không phải tiêu đề
             flush()
@@ -326,6 +356,10 @@ def _classify_document(doc_id: str, lines: list[RawLine], cfg: MetadataConfig, h
             # Tiêu đề tường minh đã có -> dòng kế tiếp nếu không phải tác giả/quy trách thì là thân bài
             if not explicit_author and ((_han_author_shape if han else _vi_author_shape)(probe, cfg)):
                 explicit_author.append(ln)
+                continue
+            if not han and not explicit_author and _vi_metadata_like(ln.text):
+                # tiêu đề Việt nhiều dòng sau mốc tiểu đề ("VI" / "ĐỀ BỨC TRANH PHAO SƠN", CPO_20.026): vẫn là tiêu đề
+                block.append((ln, False))
                 continue
             flush()
             state = "body"
@@ -481,7 +515,8 @@ def classify_leading_block(lines: list[RawLine], cfg: MetadataConfig, layer: str
     `forced_title_ids`: dòng đầu khối chắc chắn thuộc tiêu đề (do segmentation xác định theo bbox).
     """
     doc_id = document_id or (document_id_of(lines[0]) if lines else "")
-    if not cfg.enabled or not (cfg.title_patterns or cfg.author_patterns or cfg.attribution_patterns):
+    if not cfg.enabled or not (cfg.title_patterns or cfg.author_patterns or cfg.attribution_patterns
+                               or forced_title_ids):
         return list(lines), DocumentMetadata(document_id=doc_id)
     title_res = [compile_boundary(p, f"metadata.title_patterns[{i}]")
                  for i, p in enumerate(cfg.title_patterns)]

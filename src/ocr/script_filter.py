@@ -211,6 +211,31 @@ def english_reject_reason(text: str, *, min_words: int = ENGLISH_MIN_WORDS,
     return "english_function_words" if function / len(words) >= min_share else None
 
 
+_PINYIN_SYLLABLE_RE = re.compile(
+    r"^(zh|ch|sh|[bpmfdtnlgkhjqxrzcsyw])?"
+    r"(iang|iong|uang|ang|eng|ing|ong|ian|iao|uai|uan|ai|ei|ao|ou|an|en|in|un|ia|ie|iu|ua|uo|ui|ue|er|a|o|e|i|u|v)$")
+# Dấu hiệu tiếng Việt không có: âm đầu z/zh/j/f/w, vần eng/ing/ou/ei/uo/ie/iang/iong, âm tiết "er".
+_PINYIN_ONLY_RE = re.compile(r"^(zh|z|j|f|w)|(eng|ing|ou|ei|uo|ie|iang|iong)$|^er$")
+
+
+PINYIN_MIN_TOKENS = 5
+
+
+def toneless_pinyin(text: str) -> bool:
+    """Dòng bính âm KHÔNG dấu thanh mà Qwen tự chuyển tự từ chữ Hán (CPO_19 tr.349: "Tian Feng Ji Rong Yi Zai Zuo",
+    4 dòng chen vào sau tiêu đề PHIÊN ÂM làm cả phiên âm thật rơi sang lớp nghĩa). Điều kiện: >= 3 từ, toàn ASCII,
+    MỌI từ đều có dạng âm tiết bính âm, và ít nhất một từ mang dấu hiệu bính âm mà tiếng Việt không có (âm Việt viết
+    không dấu như "Tran Hung Dao" không qua được vì "tran" không phải âm tiết bính âm). Quét cả 3 work: chỉ khớp đúng
+    4 dòng đó."""
+    # bỏ dấu thanh (bính âm có dấu "Shuò Nán shì jiè dié yíng shū", CPO_19 tr.242); đ/ư/ơ của tiếng Việt không bị bỏ
+    # nên dòng tiếng Việt vẫn không qua được điều kiện toàn ASCII. >= 5 từ: "Bản A.1579: Giang." (3 từ) không bị bắt.
+    toks = ["".join(c for c in unicodedata.normalize("NFD", t) if not unicodedata.combining(c)).lower()
+            for t in re.findall(r"[^\W\d_]+", text)]
+    if len(toks) < PINYIN_MIN_TOKENS or not all(t.isascii() for t in toks):
+        return False
+    return all(_PINYIN_SYLLABLE_RE.match(t) for t in toks) and any(_PINYIN_ONLY_RE.search(t) for t in toks)
+
+
 def vie_reject_reason(text: str) -> str | None:
     """Lý do loại một dòng khỏi lớp vie (None = giữ): lời dẫn tiếng Anh/tiếng Việt của mô hình, dòng pinyin,
     câu tiếng Anh ngắn."""
@@ -219,6 +244,8 @@ def vie_reject_reason(text: str) -> str | None:
         return "model_chatter"
     if (sum(c in _PINYIN_TONE_CHARS for c in text) >= PINYIN_MIN_MARKS
             and not any(c in _VIE_ONLY_CHARS for c in text.lower())):   # "Lộc Viên (Mrgadāva)" là tiếng Việt
+        return "pinyin"
+    if toneless_pinyin(text):
         return "pinyin"
     if _VIE_SPECIFIC_RE.search(text):
         return None
