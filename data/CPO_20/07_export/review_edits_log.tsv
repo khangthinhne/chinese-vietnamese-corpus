@@ -194,6 +194,7 @@ edits_row	line	col	op	result	source	note
 193	1077	am	fix	Cam lưu tứ thủy thường => Cam lưu tự thủy thường	2_Quan	PDF tr.659
 194	1078	nghia	fix	hồ thỉ chì ở chín => hồ thỉ chí ở chín	2_Quan	PDF tr.660
 195	1079	am	fix	Nghệ song đề đính nguyên => Nghệ song đẻ đính nguyên	2_Quan	PDF tr.661
+2272	1079	am	fix	phùng lân. 1 Nghệ => phùng lân. Nghệ	rasoat	số chú thích
 196	1080	am	fix	Loạn hậu nạn cầu can => Loạn hậu nan cầu can	2_Quan	PDF tr.661
 197	1081	am	fix	hoàn nhân trí kỷ thân => hoàn nhân tri kỷ thân	2_Quan	PDF tr.661
 198	1083	tho	fix	Đầu đó xôn => Đâu đó xôn	2_Quan	PDF tr.667
@@ -593,12 +594,14 @@ edits_row	line	col	op	result	source	note
 1036	999	han	fix	深 有 龙 则 灵 => 深 有 龍 则 灵	2_Quan	PDF tr.636
 1037	1001	am	fix	cam điện tấc trọc tả => cam điện tắc trọc tả	2_Quan	PDF tr.637
 1038	1001	tho	fix	đục vẽ cửa sài điểm => đục vẽ của sài điểm	2_Quan	PDF tr.640
+2270	1001	tho	fix	Thái, Hoa 2 mà => Thái, Hoa mà	rasoat	số chú thích
 1039	1003	tho	fix	Bài thế người => Bởi thế người	2_Quan	PDF tr.640
 1043	1013	am	fix	thiên khoảnh hế hà ba => thiên khoảnh hề hà ba	2_Quan	PDF tr.638
 1046	1021	nghia	fix	chỗ không đâu vết gì => chỗ không dấu vết gì	2_Quan	PDF tr.643
 1048	1024	nghia	fix	đi không đại không mà => đi không đợi không mà	2_Quan	PDF tr.643
 1051	1034	nghia	fix	là không tồn tại Đạo => là không tôn tại Đạo	2_Quan	PDF tr.646
 1053	1039	nghia	fix	như thế chứ không biết => như thế chớ không biết	2_Quan	PDF tr.647
+2271	1039	nghia	fix	hỏi 650 diều hiếu => hỏi điều hiếu	rasoat	số trang in + OCR
 1054	1041	nghia	fix	may mà thì đỗ thì => may mà thi đỗ thì	2_Quan	PDF tr.647
 1056	1046	nghia	fix	là mặt nghề quân tử => là mặt nghệ quân tử	2_Quan	PDF tr.647
 1059	1056	tho	fix	cũ Rừng Thiền hù quạnh => cũ Rừng Thiên hù quạnh	2_Quan	PDF tr.651
@@ -788,6 +791,11 @@ edits_row	line	col	op	result	source	note
 2152	1114	am	fix	Cảm thời Tế trị => Tế trị	2_Quan	nhan đề (PDF 672)
 2156	1372	nghia	fix	Mưa rào Đương nắng => Đương nắng	2_Quan	nhan đề (PDF 756)
 2158	1377	nghia	fix	Nói ngược lại Ngu như => Ngu như	2_Quan	nhan đề (PDF 758)
+2260	984	nghia	fix	đất Bạc 1, nhà Chu dấy ở núi Kỳ 2, => đất Bạc, nhà Chu dấy ở núi Kỳ,	rasoat	số chú thích
+2261	985	nghia	fix	ngăn lại 3 Đi hay => ngăn lại. Đi hay	rasoat	số chú thích
+2267	989	tho	fix	Song Thanh 1 Họ => Song Thanh Họ	rasoat	số chú thích
+2268	989	tho	fix	"""Khẩu Thỉ"" 2 => ""Khẩu Thỉ"""	rasoat	số chú thích
+2269	1000	tho	fix	cơ lữ 1 thì => cơ lữ thì	rasoat	số chú thích
 1907	8	nghia	del	xoá: Cảnh Thấy Trên Đường Lạng Sơn	1_Dat	nhan đề
 1908	29	han	del	xoá: 睦巡俘犯专阮經哲伯寸	1_Dat	nhan đề/rác OCR
 1909	35		delrow	xoá hàng	1_Dat	nhan đề 初聞孫總督退師 OCR lỗi
@@ -987,3 +995,17 @@ edits_row	line	col	op	result	source	note
 2162	1473	nghia	set	đặt lại: Thương cho hoa chịu khó phun ra màu đỏ muộn màng,	2_Quan	"bỏ nhan đề ""NGỤ Ý TRÀO PHÚNG""; câu dịch lấy từ TSV 1474"
 2163	1474	nghia	set	đặt lại: Mưa tháng ba sắc màu không suy suyển.	2_Quan	giữ riêng câu này (PDF 789)
 2164	1492	am	del	xoá: Đêm Đông tả nỗi lòng	2_Quan	nhan đề bài sau (PDF 793)
+2257	178	am	set	đặt lại: Nhung chính hà năng phân tán hoạch, Văn từ an dụng sấn xu bồ	rasoat	OCR mất dấu; ảnh tr.85
+2258	374	am	set	đặt lại: Thanh phong tùy thư chỉ. Mãn viện tự xuân hồi,	rasoat	OCR mất dấu; ảnh tr.153
+2259	375	am	set	đặt lại: Thịnh hạ vô đắc thử.	rasoat	ảnh tr.153
+2262	984	nghia	cutfrom	chuyển sang dòng 985: Ta vốn không muốn biết núi, mà núi thực biết ta có ngày nay 	rasoat	= 余固不願知山… (TSV gốc 985)
+2263	985	nghia	cutfrom	chuyển sang dòng 986: Đi bởi có sai khiến, đừng bởi có ngăn lại. Đi hay đừng đều d	rasoat	= 緊！行或使之… (TSV gốc 986)
+2264	986	nghia	cutfrom	chuyển sang dòng 987: Vì bằng, chân ta có thể đi đến cùng, sức ta có thể làm được 	rasoat	= 苟可窮吾足之所抵… (TSV gốc 987)
+2265	985	han	set	đặt lại: 余固不願知山，而山寔知余有今日之來者古矣。	rasoat	kana/rác OCR; ảnh tr.631
+2266	986	han	set	đặt lại: 緊！行或使之，止或尼之，行止由天，而非吾人之所能與知。	rasoat	rác OCR giữa câu; ảnh tr.631
+2295	868	nghia	set	đặt lại: 	rasoat	ô chứa lời dẫn (Dưới chân núi… Chùa Vô Vi), không phải câu dịch
+2296	867	nghia	mv	chuyển sang dòng 868: Đem ngay phiến đá để vá trời Nam.	rasoat	= 直将片石補天南
+2297	1067	han	del	xoá: 旅廛敘舊	rasoat	nhan đề bài sau (旅廛敘舊)
+2298	1323	nghia	delfrom	xoá: Căn cứ vào tuổi của Ngô Thì Nhậm, và căn cứ trên sáng tác củ	rasoat	tiểu sử tác giả bài sau lọt vào
+2299	1435	nghia	delfrom	xoá: Xuất thân trong một gia đình khoa bảng, có nhiều người làm q	rasoat	tiểu sử tác giả bài sau lọt vào
+2318	896	nghia	set	đặt lại: Và ta cũng bất chước người đời xem ánh trăng, Ánh trăng sớm 	rasoat	chữ người dịch thêm: [] thay {}

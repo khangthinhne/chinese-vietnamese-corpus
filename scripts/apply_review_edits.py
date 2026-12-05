@@ -39,7 +39,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from src.alignment.export import read_raw_tsv, write_raw_tsv  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[1]
-WORKS = ("CPO_18", "CPO_19", "CPO_20")
+WORKS = ("CPO_18", "CPO_19", "CPO_20", "CPO_26")
 COLS = {"han": 0, "am": 1, "nghia": 2, "tho": 3}
 HEADER = ["Hán", "Dịch âm", "Dịch nghĩa", "Dịch thơ"]
 TOK = re.compile(r"[^\W_]+")
