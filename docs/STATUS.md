@@ -27,7 +27,7 @@
 
 ## Áp kết quả review toàn bộ, 2026-12-05 (nhánh `fix/review-ta`, báo cáo `reports/review_full/apply_20261205.md`)
 - Ghi chú review của 3 thành viên (`reports/review_full/*.xlsx`) đã được kiểm tra và chuyển thành
-  `reports/review_full/edits.tsv`, gồm 2145 thao tác (kể cả 74 thao tác rà soát tự động sau đó, có CPO_26) và 165 sửa OCR của Quân bị loại kèm lý do. Script áp là
+  `reports/review_full/edits.tsv`, gồm 2146 thao tác (kể cả 89 thao tác rà soát tự động sau đó, có CPO_26) và 165 sửa OCR của Quân bị loại kèm lý do. Script áp là
   `scripts/apply_review_edits.py`. File nộp `07_export/<W>_parallel.{tsv,xlsx}` của CPO_18/19/20 là bản ĐÃ ÁP; bản pipeline
   gốc nằm ở `07_export/pipeline/`. Số hàng: CPO_18 1072, CPO_19 3022, CPO_20 1522; tổng file nộp 8051.
 - **Chạy lại `export --pair han-viet` sẽ ghi đè file nộp.** Sau đó phải chép bản mới vào `07_export/pipeline/` rồi chạy
