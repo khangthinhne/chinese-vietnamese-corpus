@@ -1,4 +1,4 @@
-# Trạng thái dự án (cập nhật 2026-12-03)
+# Trạng thái dự án (cập nhật 2026-12-05)
 
 Đọc file này đầu mỗi phiên làm việc mới. Chi tiết nằm trong các báo cáo ở `reports/`.
 
@@ -24,6 +24,15 @@
 - `scripts/eval_ocr_cer.py` -> `reports/ocr_cer_20261130.json`: so văn bản sau OCR + làm sạch với bản hiệu đính tay của
   bộ dóng tay (50 trang/tác phẩm CPO_18–20). Hán CER 6,8%; Việt CER 4,0% / WER 7,8% (chỉ câu khớp chuẩn: Hán 5,0%,
   Việt 2,0% / 5,6%). Đã đưa vào báo cáo mục 5 (vẫn 4 trang). Không khai báo dùng AI (người dùng: không yêu cầu).
+
+## Áp kết quả review toàn bộ, 2026-12-05 (nhánh `fix/review-ta`, báo cáo `reports/review_full/apply_20261205.md`)
+- Ghi chú review của 3 thành viên (`reports/review_full/*.xlsx`) đã được kiểm tra và chuyển thành
+  `reports/review_full/edits.tsv`, gồm 2057 thao tác và 165 sửa OCR của Quân bị loại kèm lý do. Script áp là
+  `scripts/apply_review_edits.py`. File nộp `07_export/<W>_parallel.{tsv,xlsx}` của CPO_18/19/20 là bản ĐÃ ÁP; bản pipeline
+  gốc nằm ở `07_export/pipeline/`. Số hàng: CPO_18 1072, CPO_19 3022, CPO_20 1522; tổng file nộp 8051.
+- **Chạy lại `export --pair han-viet` sẽ ghi đè file nộp.** Sau đó phải chép bản mới vào `07_export/pipeline/` rồi chạy
+  lại `apply_review_edits.py`.
+- Chỗ nguồn tự thiếu (sách in hoặc bản quét): không tự bịa; chữ Hán khuyết đánh `[MASK]`; ghi vào `docs/notes.tsv`.
 
 ## Sửa theo nhận xét người kiểm (TA), 2026-12-03 (nhánh `fix/review-ta`, báo cáo `reports/review_ta_20261203.md`)
 - TA chấm 14 hàng/work: CPO_19 lỗi 5, CPO_20 lỗi 6 (> 30%). Đã sửa tận gốc 3 chỗ TA chỉ (CPO_18 dòng 73-75, CPO_19
