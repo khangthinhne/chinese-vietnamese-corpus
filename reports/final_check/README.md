@@ -5,7 +5,7 @@
 - **Ground truth là bản nhóm sửa tay.** Nhóm sửa trực tiếp trong XLSX của CPO_19 và CPO_20 ở commit `927cbaf` (41 hàng ở
   CPO_19, 6 hàng ở CPO_20). Bản này được chụp một lần thành `data/<W>/07_export/manual/<W>_parallel.tsv` và dùng làm gốc.
   CPO_18 cũng có bản chụp, nhưng ở CPO_18 bản này trùng với file nộp cũ.
-- **Mọi sửa của đợt này** nằm trong `reports/final_check/edits.tsv`: 110 thao tác (67 của đợt rà soát, 43 chép lại phần nhóm sửa tay ngày 2026-12-06, nguồn `nhom`), mỗi dòng ghi nhãn lỗi và lý do. Lệnh áp:
+- **Mọi sửa của đợt này** nằm trong `reports/final_check/edits.tsv`: 124 thao tác (67 của đợt rà soát; 44 nguồn `nhom`: phần nhóm sửa tay ngày 2026-12-06 và khôi phục CPO_19 hàng 1587; 13 nguồn `selfcheck`: lỗi phát hiện khi tự kiểm tra), mỗi dòng ghi nhãn lỗi và lý do. Lệnh áp:
 
   ```powershell
   python scripts/apply_review_edits.py --stage final --work-id CPO_18,CPO_19,CPO_20   # áp lên bản sửa tay
@@ -123,7 +123,7 @@ chạy lại `--stage final` vẫn ra đúng bản của nhóm (đã so từng �
 
 ## Điểm chưa chắc, cần nhóm đối chiếu ảnh gốc
 
-1. **CPO_19 hàng 1586 (小番祇承休命…).** Bản sửa tay của nhóm đã xoá đoạn Hán 自乂安發行，前往昇龍拜迎 và để lại
+1. ~~CPO_19 hàng 1586~~ (nay 1587): nhóm quyết khôi phục; đã thêm lại 自乂安發行，前往昇龍拜迎. Ghi chú cũ: Bản sửa tay của nhóm đã xoá đoạn Hán 自乂安發行，前往昇龍拜迎 và để lại
    «，，». Ảnh trang 488 vẫn in đủ đoạn này, và âm, nghĩa cũng có. Theo nguyên tắc không đảo lại chỗ nhóm sửa, nên chưa
    khôi phục.
 2. **CPO_19 hàng 585.** Chữ thứ 6 của dòng in hỏng đang để `[MASK]`; theo âm thì có thể là 神.
@@ -133,3 +133,29 @@ chạy lại `--stage final` vẫn ra đúng bản của nhóm (đã so từng �
 6. **CPO_20 hàng 551** (số cũ 543). Ô âm trống, dù sách có phiên âm hai câu đầu bài. Đây không phải lỗi nguồn; chưa điền.
 7. **Lỗi OCR trong bản dịch** (ví dụ CPO_18 hàng 690 «dịcử», CPO_20 hàng 504 «I am hà thủy») được giữ nguyên theo quy
    tắc không sửa bản dịch.
+
+## Tự kiểm tra 100 hàng mỗi tác phẩm (2026-12-06)
+
+`python scripts/self_check_final.py` tạo `reports/self_check_final/<W>_TU_KIEM_TRA.xlsx`, với 3 sheet HUONG_DAN,
+TU_KIEM_TRA và TONG_HOP.
+- Mẫu gồm 100 hàng: chia file nộp thành 100 đoạn bằng nhau, mỗi đoạn rút ngẫu nhiên 1 hàng (seed 20261206).
+- Từng cặp Hán–âm, Hán–nghĩa, Hán–thơ được đối chiếu tay. Hán–âm được kiểm thêm bằng cách so số chữ Hán với số âm tiết.
+- Nhãn nằm ở `labels.tsv` và ghi tình trạng **lúc kiểm**. Các lỗi đã sửa được ghi «đã sửa» và có thao tác nguồn
+  `selfcheck` trong `edits.tsv`. Lỗi thuộc bản dịch thì không sửa mà ghi vào `docs/notes.tsv` (thêm 8 dòng).
+
+| Tác phẩm | Âm: lỗi/hợp lệ | Nghĩa: lỗi/hợp lệ | Thơ: lỗi/hợp lệ |
+|---|---|---|---|
+| CPO_17 | 0/100 (0%) | – | – |
+| CPO_18 | 7/100 (7%) | 2/94 (2,1%) | 0/3 (0%) |
+| CPO_19 | 5/100 (5%) | 2/100 (2%) | 1/24 (4,2%) |
+| CPO_20 | 4/85 (4,7%) | 5/87 (5,7%) | 0/58 (0%) |
+| CPO_26 | – | 0/100 (0%) | – |
+
+Đã sửa:
+- chữ Hán OCR bỏ sót hoặc sai, theo âm và nghĩa: CPO_18 hàng 319, 822, 906; CPO_19 hàng 1871, 2314; CPO_20 hàng 963;
+- CPO_18 hàng 920: chép lại câu nghĩa từ OCR trang 503;
+- CPO_19 hàng 891–892: hai câu dịch thơ bị đảo;
+- CPO_20 hàng 970–972 và 1037–1039: sửa ranh giới;
+- CPO_20 hàng 943: xoá rác OCR.
+
+Còn cần xem ảnh để biết đúng chữ Hán: CPO_18 hàng 233; CPO_19 hàng 1722; CPO_20 hàng 329, 435, 1152.

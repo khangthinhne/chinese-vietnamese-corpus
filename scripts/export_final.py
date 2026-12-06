@@ -67,6 +67,14 @@ def manual_kept(exp: Path, w: str, final_rows: list[list[str]]) -> dict:
     return {"checked": True, "manual_rows": len(manual), "touched_rows": len(touched), "lost_rows": lost}
 
 
+def _writable(p: Path) -> bool:
+    try:
+        with open(p, "r+b"):
+            return True
+    except OSError:
+        return False
+
+
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--out", default=str(REPO / "dist" / f"final_{date.today():%Y%m%d}"))
@@ -75,6 +83,12 @@ def main(argv=None) -> int:
     out = Path(args.out)
     dh = out / "04_dong_hang"
     if dh.exists():
+        # Excel/WPS giữ khoá file đang mở: kiểm TRƯỚC khi xoá, để không xoá dở thư mục (đã từng mất file như vậy)
+        locked = [p for p in dh.rglob("*") if p.is_file() and (p.name.startswith("~$") or not _writable(p))]
+        if locked:
+            print("Thư mục đích có file đang mở (đóng Excel/WPS hoặc dùng --out khác): "
+                  + ", ".join(str(p) for p in locked))
+            return 2
         shutil.rmtree(dh)
     report, status = {}, 0
     for w in OFFICIAL + PENDING:
@@ -107,6 +121,13 @@ def main(argv=None) -> int:
     status |= n_notes != n_tsv
     total = sum(report[w]["rows"] for w in OFFICIAL)
     print(f"Tổng hàng chính thức ({', '.join(OFFICIAL)}): {total}")
+    sc = REPO / "reports" / "self_check_final"
+    if any(sc.glob("*_TU_KIEM_TRA.xlsx")):
+        (out / "TU_KIEM_TRA").mkdir(parents=True, exist_ok=True)
+        for f in sorted(sc.glob("*_TU_KIEM_TRA.xlsx")):
+            shutil.copy2(f, out / "TU_KIEM_TRA" / f.name)
+        report["self_check"] = json.loads((sc / "summary.json").read_text(encoding="utf-8"))
+        print(f"TU_KIEM_TRA: {len(list(sc.glob('*_TU_KIEM_TRA.xlsx')))} file")
     (out / "export_check.json").write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
     return int(status)
 
