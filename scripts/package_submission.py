@@ -50,7 +50,7 @@ TEXT_EXT = {".txt", ".tsv", ".md", ".json", ".html", ".csv", ".xml"}
 
 
 NOTES_TSV = REPO / "docs" / "notes.tsv"
-NOTES_HEADER = ["Mã tác phẩm", "Tên tác phẩm", "Câu Hán", "Câu Việt", "Lỗi", "Chỉnh sửa"]
+NOTES_HEADER = ["Tên tác phẩm", "Câu Hán", "Câu Việt", "Lỗi", "Chỉnh sửa"]   # theo đề; Lỗi mở đầu bằng nhãn OMISSION/ADDITION/MISSING
 
 
 def ascii_name(name: str) -> str:
@@ -82,7 +82,7 @@ def write_notes(path: Path) -> int:
     ws.append(NOTES_HEADER)
     for r in rows:
         ws.append((r + [""] * len(NOTES_HEADER))[:len(NOTES_HEADER)])
-    for col, width in zip("ABCDEF", (12, 28, 40, 50, 60, 40)):
+    for col, width in zip("ABCDE", (34, 40, 50, 70, 45)):
         ws.column_dimensions[col].width = width
     wb.save(path)
     return len(rows)

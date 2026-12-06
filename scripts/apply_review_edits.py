@@ -19,8 +19,16 @@ edits.tsv (tab, dòng '#' là chú thích; dòng TSV tính cả dòng tiêu đ�
       set      arg = NỘI DUNG MỚI (rỗng = để trống ô)
       prepend / append   arg = CHUỖI thêm vào đầu / cuối ô
       delrow   xoá hàng (ô Việt phải đã trống hoặc đã chuyển đi trước đó)
+      insrow   target = số hàng mới dạng thập phân (vd 212.5): chèn một hàng trống, các thao tác sau gọi hàng đó bằng số này
+      resplit  arg = các cụm mở đầu ngăn bởi '//', target = dòng cuối: gộp khối rồi chia lại ranh giới câu
     Chèn vào hàng đích: đích ở SAU nguồn -> thêm vào ĐẦU ô đích; đích ở TRƯỚC nguồn -> thêm vào CUỐI ô đích; nhiều
     đoạn cùng chèn vào một ô giữ thứ tự dòng nguồn. Thao tác không áp được (không thấy / thấy > 1 lần) -> lỗi, dừng.
+
+Hai tầng (--stage):
+    review (mặc định)  gốc 07_export/pipeline/, edits reports/review_full/edits.tsv, nhật ký review_edits_log.tsv.
+    final              gốc 07_export/manual/<W>_parallel.tsv = bản nhóm sửa tay trong XLSX (commit 927cbaf, chụp một lần
+                       từ XLSX), edits reports/final_check/edits.tsv, nhật ký final_edits_log.tsv. Dòng tính theo hàng
+                       Excel của bản sửa tay. Khi đã có manual/, tầng review từ chối ghi (sẽ xoá mất sửa tay) trừ khi --force.
 """
 
 from __future__ import annotations
@@ -40,6 +48,10 @@ from src.alignment.export import read_raw_tsv, write_raw_tsv  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[1]
 WORKS = ("CPO_18", "CPO_19", "CPO_20", "CPO_26")
+STAGES = {
+    "review": ("pipeline", REPO / "reports" / "review_full" / "edits.tsv", "review_edits_log.tsv"),
+    "final": ("manual", REPO / "reports" / "final_check" / "edits.tsv", "final_edits_log.tsv"),
+}
 COLS = {"han": 0, "am": 1, "nghia": 2, "tho": 3}
 HEADER = ["Hán", "Dịch âm", "Dịch nghĩa", "Dịch thơ"]
 TOK = re.compile(r"[^\W_]+")
@@ -193,7 +205,7 @@ class Table:
 def resplit(t: Table, first: int, col: int, last: int, arg: str) -> str:
     """Gộp ô `col` của các dòng first..last rồi chia lại theo cụm mở đầu của từng dòng first+1..last (ngăn bởi '//';
     '-' = dòng đó để trống). Mỗi cụm phải xuất hiện đúng một lần sau điểm cắt trước."""
-    lines = list(range(first, last + 1))
+    lines = sorted(ln for ln in t.body if first <= ln <= last and ln not in t.deleted)
     if any(t.pre.get((ln, col)) or t.post.get((ln, col)) for ln in lines):
         raise ValueError("resplit: khối đã có đoạn chuyển đến, đặt resplit trước các mv")
     text = tidy(" ".join(t.cell(ln, col) for ln in lines if t.cell(ln, col).strip()))
@@ -230,8 +242,14 @@ def apply_op(t: Table, op: dict) -> str:
             raise ValueError("delrow: ô Việt chưa trống")
         t.deleted.add(line)
         return "xoá hàng"
+    if kind == "insrow":
+        dst = num(op["target"])
+        if dst in t.body:
+            raise ValueError(f"insrow: hàng {dst} đã có")
+        t.body[dst] = ["", "", "", ""]
+        return f"chèn hàng {dst}"
     if kind == "resplit":
-        return resplit(t, line, col, int(op["target"]), arg)
+        return resplit(t, line, col, num(op["target"]), arg)
     cell = t.cell(line, col)
     if kind == "fix":
         old, _, new = arg.partition("=>")
@@ -261,9 +279,14 @@ def apply_op(t: Table, op: dict) -> str:
     if kind in ("del", "delfrom", "delto"):
         return f"xoá: {piece[:60]}"
     if kind in ("mv", "cutfrom", "cutto"):
-        t.insert(line, int(op["target"]), col, piece.strip())
+        t.insert(line, num(op["target"]), col, piece.strip())
         return f"chuyển sang dòng {op['target']}: {piece[:60]}"
     raise ValueError(f"thao tác lạ {kind}")
+
+
+def num(x: str) -> int | float:
+    """Số dòng: nguyên (dòng có sẵn) hoặc thập phân (hàng chèn bằng insrow)."""
+    return float(x) if "." in str(x) else int(x)
 
 
 def read_edits(path: Path) -> list[dict]:
@@ -272,9 +295,17 @@ def read_edits(path: Path) -> list[dict]:
         if not raw.strip() or raw.startswith("#") or raw.startswith("work\t"):
             continue
         c = raw.split("\t") + [""] * 8
-        out.append({"n": n, "work": c[0].strip(), "line": int(c[1]), "col": c[2].strip(), "op": c[3].strip(),
+        out.append({"n": n, "work": c[0].strip(), "line": num(c[1]), "col": c[2].strip(), "op": c[3].strip(),
                     "arg": c[4], "target": c[5].strip(), "source": c[6].strip(), "note": c[7].strip()})
     return out
+
+
+def read_xlsx(path: Path) -> list[list[str]]:
+    """Sheet DONG_HANG -> các hàng dữ liệu (bỏ tiêu đề), ô rỗng = ''."""
+    from openpyxl import load_workbook
+    ws = load_workbook(path, read_only=True)["DONG_HANG"]
+    out = [[("" if v is None else str(v)) for v in (list(r) + [None] * 4)[:4]] for r in ws.iter_rows(values_only=True)]
+    return out[1:]
 
 
 def write_xlsx(path: Path, rows: list[list[str]]) -> None:
@@ -292,19 +323,29 @@ def write_xlsx(path: Path, rows: list[list[str]]) -> None:
 
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--edits", default=str(REPO / "reports" / "review_full" / "edits.tsv"))
+    p.add_argument("--stage", choices=sorted(STAGES), default="review")
+    p.add_argument("--edits", default=None, help="mặc định theo --stage")
+    p.add_argument("--force", action="store_true", help="tầng review vẫn ghi dù đã có bản sửa tay manual/")
     p.add_argument("--work-id", default=",".join(WORKS))
     p.add_argument("--data-root", default=str(REPO / "data"))
     p.add_argument("--check", action="store_true", help="chỉ kiểm tra thao tác, không ghi file")
     args = p.parse_args(argv)
-    edits = read_edits(Path(args.edits))
+    base_dir, default_edits, log_name = STAGES[args.stage]
+    edits = read_edits(Path(args.edits or default_edits))
     status = 0
     for w in [x.strip() for x in args.work_id.split(",") if x.strip()]:
         exp = Path(args.data_root) / w / "07_export"
-        base = exp / "pipeline" / f"{w}_parallel.tsv"
-        if not base.exists():                        # lần đầu: giữ bản pipeline làm gốc
+        base = exp / base_dir / f"{w}_parallel.tsv"
+        if args.stage == "review" and (exp / "manual").exists() and not args.check and not args.force:
+            print(f"{w}: đã có {exp / 'manual'} (bản nhóm sửa tay); tầng review sẽ ghi đè mất, dùng --stage final")
+            status = 1
+            continue
+        if not base.exists():                        # lần đầu: giữ bản gốc của tầng
             base.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(exp / f"{w}_parallel.tsv", base)
+            if args.stage == "review":
+                shutil.copy2(exp / f"{w}_parallel.tsv", base)
+            else:                                    # bản sửa tay nằm trong XLSX
+                write_raw_tsv(base, HEADER, read_xlsx(exp / f"{w}_parallel.xlsx"))
         rows = read_raw_tsv(base)
         t = Table(rows[1:])
         log, errors = [], []
@@ -349,7 +390,7 @@ def main(argv=None) -> int:
             continue
         write_raw_tsv(exp / f"{w}_parallel.tsv", HEADER, final)
         write_xlsx(exp / f"{w}_parallel.xlsx", final)
-        with open(exp / "review_edits_log.tsv", "w", encoding="utf-8", newline="") as fh:
+        with open(exp / log_name, "w", encoding="utf-8", newline="") as fh:
             wr = csv.writer(fh, delimiter="\t", lineterminator="\n")
             wr.writerow(["edits_row", "line", "col", "op", "result", "source", "note"])
             wr.writerows(log)

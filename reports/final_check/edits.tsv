@@ -1,0 +1,72 @@
+work	line	col	op	arg	target	source	note
+# Tầng final: dòng = hàng Excel của bản nhóm sửa tay (07_export/manual/). Xem reports/final_check/README.md.
+# CPO_19
+CPO_19	51	han	prepend	君不見		final	OMISSION Hán: dòng 君不見 in riêng (tr.28), OCR bỏ sót; âm/nghĩa/thơ đều có
+CPO_19	212	-	insrow		212.5	final	MISSING Hán: nguồn tr.75–76 không in câu Hán 龍門…; thêm hàng [MASK] theo quy ước nhóm
+CPO_19	212.5	han	set	[MASK][MASK][MASK][MASK][MASK][MASK][MASK]		final	câu Hán nguồn thiếu
+CPO_19	212	am	cutfrom	Long Môn mãn tái	212.5	final	ADDITION: câu Long Môn lẫn vào hàng trên, chuyển sang hàng riêng
+CPO_19	212	nghia	cutfrom	Thác Long Môn chở đầy	212.5	final	ADDITION: câu Long Môn lẫn vào hàng trên, chuyển sang hàng riêng
+CPO_19	266	han	set	綠樹岩腰見屋盧皇清大學士公居		final	ADDITION Hán: nhan đề 書宮傳陳文宮門表 (OCR thành 昔古将休又占门衣) dính đầu câu; tr.91
+CPO_19	581	nghia	cutfrom	Kim, Tống tranh nhau	582	final	ADDITION: nghĩa câu 2 lẫn vào câu 1
+CPO_19	582	-	insrow		582.5	final	MISSING Hán: nguồn tr.184 không in câu Hán 3 (Sất mã quân vương…); thêm hàng [MASK]
+CPO_19	582.5	han	set	[MASK][MASK][MASK][MASK][MASK][MASK][MASK]		final	câu Hán nguồn thiếu
+CPO_19	582	am	cutfrom	Sất mã quân vương	582.5	final	câu 3 tách khỏi câu 2
+CPO_19	582	nghia	cutfrom	Quân vương một ngựa	582.5	final	câu 3 tách khỏi câu 2
+CPO_19	583	han	set	六龍將士痛[MASK]州		final	Hán dòng in hỏng (OCR 六龍村工開村川), đọc theo ảnh tr.184 + âm Lục long tướng sĩ thống Thần Châu; chữ thứ 6 không đọc được
+CPO_19	592	-	insrow		592.5	final	MISSING Hán: nguồn tr.188 không in câu đầu 漫道淵明… của bài 柳陌; thêm hàng [MASK]
+CPO_19	592.5	han	set	[MASK][MASK][MASK][MASK][MASK][MASK][MASK]		final	câu Hán nguồn thiếu
+CPO_19	593	am	cutto	thủ hạ tài,	592.5	final	câu 1 tách riêng
+CPO_19	593	nghia	cutto	vun trồng nên đó,	592.5	final	câu 1 tách riêng
+CPO_19	593	tho	cutto	trồng rạng liễu,	592.5	final	câu 1 tách riêng
+CPO_19	717	han	prepend	古語云：		final	OMISSION Hán: 古語云： in riêng dòng (tr.223), OCR bỏ sót
+CPO_19	720	han	cutfrom	然則	721	final	ranh giới: 然則 thuộc câu sau (âm Nhiên tắc ở hàng 721)
+CPO_19	721	-	insrow		721.5	final	tách văn xuôi và câu kệ đầu
+CPO_19	721	han	cutfrom	蓮花雲	721.5	final	tách câu kệ
+CPO_19	721	am	cutfrom	Liên hoa văn	721.5	final	tách câu kệ
+CPO_19	721	nghia	cutfrom	Hoa sen bên mây	721.5	final	tách câu kệ
+CPO_19	723	han	set	境長春瑩無塵		final	Hán OCR lặp rác (五日杰大法輪); ảnh tr.223: 境長春 / 瑩無塵
+CPO_19	724	am	cutto	Oánh vô trần.	723	final	ranh giới: Oánh vô trần thuộc hàng 723
+CPO_19	724	han	set	有老人[MASK][MASK][MASK]		final	tr.224: dòng sau 有老人 in mờ không đọc được
+CPO_19	725	han	set	[MASK][MASK][MASK]會道眞		final	tr.224: dòng Hán in mờ không đọc được (âm Lưỡng hải ngạn); 有老人 chuyển lên hàng trên theo âm
+CPO_19	928	han	set	閒庭晝永揭簾鵑窺見間雲千萬疊		final	Hán dòng 2 OCR rác; chép theo ảnh tr.297
+CPO_19	993	han	set	魏闕江湖共帝臣君民念念一般眞		final	ADDITION Hán: nhan đề 餞待詔尊佚歸鄉 + rác dính đầu câu
+CPO_19	1134	han	del	和待詔武侯元韻		final	ADDITION Hán: nhan đề dính đầu câu
+CPO_19	1738	han	prepend	恭審：		final	OMISSION Hán: 恭審: in riêng dòng (tr.527), OCR bỏ sót; âm Cung thẩm
+CPO_19	1976	han	append	祺不一。		final	OMISSION Hán: dòng cuối 祺不一。 (tr.585) OCR bỏ sót; âm kỳ bất nhất
+CPO_19	2069	han	fix	劇懷芝宇 => 劇懷芝宇之久睽。		final	OMISSION Hán: 之久睽。 ở cuối tr.612, OCR bỏ sót
+# CPO_18
+CPO_18	137	am	del	(?){2}		final	ký hiệu chú thích {2} và dấu (?) lẫn vào âm (quy ước nhóm: bỏ ký hiệu khảo dị/chú thích trong ô)
+CPO_18	162	han	set	慈悲正印學道大通。		final	Hán OCR rác (兹韭…心心士士); chép theo ảnh tr.285
+CPO_18	329	han	fix	傾心謹對 => 傾心至。謹對		final	OMISSION Hán: chữ 至 ở dòng sau (tr.312) OCR bỏ sót
+CPO_18	434	han	set	又云：法器出現十口銅鐘。李興王三品成功。		final	OMISSION Hán: 又云: in riêng dòng; 工 -> 王 theo ảnh tr.382 và âm
+CPO_18	1046	han	del	一作秋		final	ADDITION Hán: ghi chú dị bản (一作秋) trong ngoặc ở nguồn, bỏ như ký hiệu khảo dị
+CPO_18	1047	han	del	一作涯		final	ADDITION Hán: ghi chú dị bản (一作涯)
+# CPO_20
+CPO_20	965	am	cutfrom	Thụ âm thâm	966	final	ranh giới: câu 樹陰深以交翠 nằm ở hàng 966
+CPO_20	964	nghia	cutfrom	Cây rậm rạp	966	final	ranh giới: nghĩa câu 樹陰深 nằm ở hàng 966
+CPO_20	971	han	prepend	大抵：		final	OMISSION Hán: 大抵; OCR bỏ sót (tr.630); âm Đại để
+CPO_20	972	han	set	留處空間之地，使得端居高拱乎其間，以為大其所受。		final	Hán OCR rác giữa câu; chép theo ảnh tr.630–631
+CPO_20	982	han	del	信信信信信信信信信		final	Hán OCR rác lặp
+CPO_20	986	han	delto	以以		final	Hán OCR rác đầu câu (欲有问妙之千人也二一以以), không có trên ảnh tr.635
+CPO_20	1062	am	del	Phần 2: (bị cắt)		final	ADDITION: chú thích của OCR Qwen lẫn vào âm
+CPO_20	1123	am	del	Quý sửu niên nhị nguyệt sơ cứu nhật		final	ADDITION: nhan đề phụ (癸丑年二月初九日) lẫn vào âm, theo cách nhóm sửa hàng 1071
+CPO_20	1123	nghia	del	Ngày 9 tháng 2 năm quý sửu (1793)		final	ADDITION: nhan đề phụ lẫn vào nghĩa
+CPO_20	1178	han	set	彊酌村醪對落暉客懷隠几入希微		final	ADDITION Hán: nhan đề 和敬甫秋懷八首 dính đầu câu, câu 1 OCR rác; chép theo ảnh tr.704
+CPO_20	1205	han	del	起成文协		final	Hán OCR rác đầu câu, không có trên ảnh tr.709
+CPO_20	1254	han	mv	吾子其不辞淺決	1255	final	ranh giới: vế 吾子其不辭淺狹 thuộc hàng sau (âm Ngô tử kỳ bất từ ở 1255)
+CPO_20	1254	tho	cutfrom	Như thầy không chê	1255	final	ranh giới thơ theo âm
+CPO_20	1263	han	cutto	歐遠目於東岸	1262	final	ranh giới: vế 歐遠目於東岸 thuộc hàng trên (âm Hầm viễn mục ở 1262)
+CPO_20	1262	tho	cutfrom	Cấy vừa kín	1263	final	ranh giới thơ theo âm
+CPO_20	1344	han	set	昔年是夕雨今年是夕雨		final	ADDITION Hán: nhan đề 中秋夜遇雨 dính đầu câu; 莒 -> 昔 theo âm Tích niên
+CPO_20	1348	han	set	黽勉酌一杯一年秋幾度		final	Hán OCR rác; chép theo ảnh tr.749
+CPO_20	1372	han	set	點罷禪鍾夜漏沉橋頭獨立思難禁		final	ADDITION Hán: nhan đề 銳橋夜賦 (其二) (OCR rác) dính đầu câu
+CPO_20	1415	-	insrow		1415.5	final	MISSING Hán: nguồn tr.773 không in câu Hán 人道人生如蜉蝣; thêm hàng [MASK]
+CPO_20	1415.5	han	set	[MASK][MASK][MASK][MASK][MASK][MASK][MASK]		final	câu Hán nguồn thiếu
+CPO_20	1415	am	cutfrom	Nhân đạo nhân sinh	1415.5	final	câu thiếu Hán tách riêng
+CPO_20	1416	nghia	cutto	tựa con vờ,	1415.5	final	câu thiếu Hán tách riêng
+CPO_20	1468	tho	del	I.		final	ADDITION: số thứ tự bài (I.) lẫn vào thơ
+CPO_20	1473	han	del	其二		final	ADDITION Hán: số thứ tự bài 其二
+CPO_20	1473	nghia	del	II		final	ADDITION: số thứ tự bài lẫn vào nghĩa
+CPO_20	1473	tho	del	II		final	ADDITION: số thứ tự bài lẫn vào thơ
+CPO_19	650	nghia	cutfrom	Vượt Hoàng Hà!	651	final	ADDITION: hàng 653 là nhan đề bài 92 (再渡黄河歌辭); nửa đầu câu nghĩa «Vượt Hoàng Hà! Vượt Hoàng Hà!» bị tách vào hàng nhan đề
+CPO_19	650	-	delrow			final	xoá hàng nhan đề (ô Việt đã chuyển sang hàng sau)
