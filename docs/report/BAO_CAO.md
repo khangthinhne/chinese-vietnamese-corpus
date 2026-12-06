@@ -1,6 +1,6 @@
 # BÁO CÁO ĐỒ ÁN DÓNG HÀNG HÁN – VIỆT
 
-**Mã đề tài:** CV06 · **Tác phẩm:** CPO_17, CPO_18, CPO_19, CPO_20, CPO_26 · **Ngày:** 29/11/2026 · **Nhóm:** Nguyễn Thị Yến Nhi (24125071), Nguyễn Minh Quân (24125040), Phạm Tiến Đạt (24125027), Nguyễn Khang Thịnh (24125104) (Nhóm trưởng).
+**Mã đề tài:** CV06 · **Tác phẩm:** CPO_17, CPO_18, CPO_19, CPO_20, CPO_26 · **Ngày:** 06/12/2026 · **Nhóm:** Nguyễn Thị Yến Nhi (24125071), Nguyễn Minh Quân (24125040), Phạm Tiến Đạt (24125027), Nguyễn Khang Thịnh (24125104) (Nhóm trưởng).
 
 ## 1. Giới thiệu
 
@@ -59,7 +59,8 @@ dấu tốt hơn chữ Hán. CPO_17 và CPO_26 là văn bản sẵn có nên kh�
 | 6 | Tách câu | Hán theo dấu câu, thơ không chấm câu theo dòng; **âm tách theo cách tách của Hán** để dóng âm 1-1. |
 | 7 | Dóng 3 cặp | Hán–âm, Hán–nghĩa, Hán–thơ trong từng bài (không bao giờ vượt bài). |
 | 8 | Xuất 4 cột | Mỗi hàng là **đoạn Hán nhỏ nhất chứa trọn bản dịch** của cả ba cặp (một câu Việt chỉ ở một hàng); dòng dịch lẻ: rác (chú thích, tên người dịch, dịch nghĩa lọt) bị bỏ và ghi `_orphans.tsv`, câu dịch thật gộp vào hàng kề. |
-| 9 | Kiểm tra | Cổng kiểm toán tách lớp, chấm theo bộ dóng tay, kiểm định dạng file nộp, bảng tự kiểm tra ngẫu nhiên. |
+| 9 | Kiểm tra | Cổng kiểm toán tách lớp, chấm theo bộ dóng tay, kiểm định dạng file nộp. |
+| 10 | Hiệu đính và rà soát | Ba thành viên rà từng hàng; mọi sửa được ghi thành thao tác có lý do (`edits.tsv`), áp lại được từ đầu. Nhóm sửa tay trực tiếp trong XLSX. Rà soát cuối trên bản sửa tay. Tự kiểm tra 100 hàng mỗi tác phẩm, sửa lỗi phát hiện trong mẫu. |
 
 Nguồn văn bản đi nhánh ngắn: CPO_17 trích HTML Wikisource (mỗi dòng thơ một câu Hán + một câu âm), dóng Hán–âm 1-1.
 CPO_26: kiểm hai file Hán/Việt cùng số dòng và dòng trống cùng vị trí, mỗi cặp đoạn thành một "bài", tách câu bằng bộ
@@ -73,28 +74,29 @@ tách câu của pipeline (bước 6), dóng Hán–nghĩa bằng BERTAlign tron
 | Dòng OCR Hán / Việt (sau lọc) | – | 1.351 / 3.148 | 5.189 / 11.426 | 3.070 / 8.342 | – | 9.610 / 22.916 |
 | Câu Hán / âm / nghĩa / thơ | 477 / 477 / – / – | 1.180 / 1.197 / 1.168 / 8 | 3.713 / 3.785 / 3.411 / 849 | 2.451 / 2.233 / 1.524 / 1.779 | 2.020 / – / 2.211 / – | 9.841 / 7.692 / 8.314 / 2.636 |
 | Bead Hán–âm / nghĩa / thơ | 477 / – / – | 1.138 / 1.125 / 1.180 | 3.701 / 3.212 / 3.712 | 2.482 / 1.627 / 2.461 | – / 1.960 / – | |
-| **Hàng file nộp** | 477 | 1.082 | 3.027 | 1.535 | 1.958 | **8.079** |
-| Ô có nội dung âm / nghĩa / thơ | 477 / 0 / 0 | 1.074 / 1.036 / 4 | 3.017 / 3.001 / 581 | 1.299 / 1.284 / 930 | 0 / 1.958 / 0 | 5.867 / 7.279 / 1.515 |
-| **Ô Việt có nội dung** | 477 | 2.114 | 6.599 | 3.513 | 1.958 | **14.661** |
+| **Hàng file nộp** | 477 | 1.072 | 3.031 | 1.533 | 1.958 | **8.071** |
+| Ô có nội dung âm / nghĩa / thơ | 477 / 0 / 0 | 1.072 / 1.005 / 34 | 3.028 / 3.018 / 575 | 1.302 / 1.307 / 933 | 0 / 1.958 / 0 | 5.879 / 7.288 / 1.542 |
+| **Ô Việt có nội dung** | 477 | 2.111 | 6.621 | 3.542 | 1.958 | **14.709** |
 
-Cả nhóm có **8.079 hàng** dóng hàng (đạt chỉ tiêu 8.000 cặp khi đếm mỗi hàng là một cặp) và **14.661 ô dịch** có nội dung
-(khi đếm mỗi cặp Hán – một loại dịch). Ô trống phần lớn do nguồn không có loại dịch đó (không có dịch thơ: CPO_19 2.433
-hàng, CPO_20 598; 4 bài phú CPO_20 không có dịch nghĩa: 223 hàng; CPO_26 chỉ có dịch nghĩa); số còn lại do câu Hán không
-có câu dịch (bead 1-0: âm 30, nghĩa 99, thơ 28 hàng ở CPO_18–20).
+Cả nhóm có **8.071 hàng** dóng hàng (đạt chỉ tiêu 8.000 cặp khi đếm mỗi hàng là một cặp) và **14.709 ô dịch** có nội dung
+(khi đếm mỗi cặp Hán – một loại dịch). Số câu, bead ở các dòng trên là của bước dóng tự động; số hàng và ô là của file nộp
+sau hiệu đính. Ô trống phần lớn do nguồn không có loại dịch đó: bài không có dịch thơ, các khối CPO_18 (hàng 133–169,
+1029–1058) và CPO_20 (ba khối không có phiên âm, bốn khối không có dịch nghĩa) mà sách chỉ in một loại dịch, CPO_26 chỉ
+có dịch nghĩa. Các khối này được xác định bằng tiêu đề mục trên trang và OCR cả sách, và đều ghi trong `notes.xlsx`.
 
-**Sản phẩm (thư mục nộp):** `BAO_CAO.pdf/.docx`; `CV06_CPO_18`–`CV06_CPO_20/` gồm `01_nguon/` (PDF gốc, `nguon.md`),
-`02_ocr_tho/han, viet/` (TXT OCR thô từng trang), `03_text_sach/` (`han.txt`, `viet_am.txt`, `viet_nghia.txt`,
-`viet_tho.txt`, `mapping.tsv` truy vết về dòng OCR), `04_dong_hang/` (`CPO_xx_parallel.tsv/.xlsx`, `_orphans.tsv`,
-`dich_am_lab/`); `CV06_CPO_17/`, `CV06_CPO_26/` (nguồn văn bản, không OCR) gồm `01_nguon/han, viet/`, `02_text_sach/`,
-`03_dong_hang/`; thư mục `TU_KIEM_TRA/`.
+**Sản phẩm (thư mục nộp):** `BAO_CAO.pdf/.docx`; `notes.xlsx` (108 chỗ bản dịch và bản Hán sai khác, cột Tên tác phẩm |
+Câu Hán | Câu Việt | Lỗi | Chỉnh sửa); `TU_KIEM_TRA/` (5 bảng tự kiểm tra); mỗi tác phẩm một thư mục `CV06_CPO_xx/` gồm
+`01_nguon/` (PDF gốc hoặc văn bản nguồn, `nguon.md`), `02_ocr_tho/han, viet/` (TXT OCR thô từng trang; CPO_17 và CPO_26 là
+nguồn văn bản nên chỉ có README), `03_text_sach/` (`han.txt`, `viet_*.txt`, `mapping.tsv` truy vết về dòng OCR),
+`04_dong_hang/` (`CPO_xx_parallel.tsv/.xlsx`; `dich_am_lab/` minh chứng tool Lab).
 
 **Ví dụ (nguyên văn file nộp):**
 
-| ID (trang) | Hán | Dịch âm | Dịch nghĩa | Dịch thơ |
+| Hàng (file nộp) | Hán | Dịch âm | Dịch nghĩa | Dịch thơ |
 |---|---|---|---|---|
-| CPO_19.0017.004 (tr.17), thơ 1-1 | 道路見從青草出 | Đạo lộ kiến tòng thanh thảo xuất; | Đường cái đi ra từ đám cỏ biếc; | Đường ra từ bãi cỏ xanh ngát; |
-| CPO_19.0024.001 (tr.24), 2 câu Hán, nghĩa gộp | 路經幕府入馮祥故受降城是故疆 | Lộ kinh mạc phủ nhập Bằng Tường, Cố Thụ Hàng thành thị cố cương. | Đường vào Bằng Tường đi qua mạc phủ, Thành Thụ Hàng xưa thuộc cương giới cũ. | Đường qua mạc phủ tới Bằng Tường, Cương giới năm xưa thành Thụ Hàng. |
-| CPO_18.0209.004 (tr.209), văn xuôi | 貧道言淺辭拙，語不宣心，冀奉見之日，當申之於論難耳。 | Bần đạo ngôn thển từ chuyết, ngữ bất tuyên tâm, ký phụng kiến chi nhật, dương thân chi ư luận nạn nhĩ. | Bần đạo ý nông lời vụng, e nói chưa thật rõ lòng, mong ngày gặp ngài sẽ trao đổi thêm những điều còn khúc mắc. | (không có) |
+| CPO_19 hàng 16 (tr.17), thơ 1-1 | 道路見從青草出 | Đạo lộ kiến tòng thanh thảo xuất; | Đường cái đi ra từ đám cỏ biếc; | Đường ra từ bãi cỏ xanh ngát; |
+| CPO_19 hàng 39 (tr.24), 2 câu Hán, nghĩa gộp | 路經幕府入馮祥故受降城是故疆 | Lộ kinh mạc phủ nhập Bằng Tường, Cố Thụ Hàng thành thị cố cương. | Đường vào Bằng Tường đi qua mạc phủ, Thành Thụ Hàng xưa thuộc cương giới cũ. | Đường qua mạc phủ tới Bằng Tường, Cương giới năm xưa thành Thụ Hàng. |
+| CPO_18 hàng 24 (tr.209), văn xuôi | 貧道言淺辭拙，語不宣心，冀奉見之日，當申之於論難耳。 | Bần đạo ngôn thển từ chuyết, ngữ bất tuyên tâm, ký phụng kiến chi nhật, dương thân chi ư luận nạn nhĩ. | Bần đạo ý nông lời vụng, e nói chưa thật rõ lòng, mong ngày gặp ngài sẽ trao đổi thêm những điều còn khúc mắc. | (không có) |
 
 ## 5. Đánh giá và thảo luận
 
@@ -107,8 +109,8 @@ có câu dịch (bead 1-0: âm 30, nghĩa 99, thơ 28 hàng ở CPO_18–20).
 | Hán–âm: tool Lab, match_rate | CPO_18 0,910; CPO_19 0,935; CPO_20 0,882 | chạy ngày 03/12 trên dữ liệu cuối |
 | Cổng kiểm toán tách lớp (chữ sai luồng, mất dòng, rò rỉ lớp ≤ 1%, Hán–âm ±10% ≥ 0,85) | đạt cả CPO_18–20 | Hán–âm ±10%: 0,926 / 0,941 / 0,909 |
 | CPO_26 Hán–nghĩa | 1.674/1.960 bead 1-1 | mẫu 12 bead ngẫu nhiên đều đúng |
-| Định dạng file nộp (4 cột, tab, ô gộp, TSV = XLSX, câu Việt lặp) | đạt cả 5 tác phẩm | `scripts/export_check.py` |
-| Tự kiểm tra 100 hàng ngẫu nhiên mỗi tác phẩm (nhãn OK/OMISSION/ADDITION/MISSING; tỉ lệ lỗi = cặp lỗi / cặp kiểm hợp lệ) | âm **5,4%**, nghĩa **11,5%**, thơ **11,8%** | đạt ngưỡng ≤ 30% và mục tiêu nội bộ ≤ 20% ở cả 3 cột |
+| Định dạng file nộp (4 cột, đúng 3 TAB mỗi dòng, không ô gộp, không công thức, không hàng trống, TSV = XLSX từng ô) | đạt cả 5 tác phẩm | `scripts/export_final.py` |
+| Tự kiểm tra 100 hàng mỗi tác phẩm trên file nộp cuối (nhãn OK/OMISSION/ADDITION/MISSING; tỉ lệ lỗi = ô lỗi / ô kiểm hợp lệ) | âm **4,2%**, nghĩa **2,4%**, thơ **1,2%** | đạt ngưỡng ≤ 30% và mục tiêu nội bộ ≤ 20% ở cả 3 cột |
 
 Bộ dóng tay gồm 50 trang đầu mỗi tác phẩm CPO_18–20 do nhóm dóng; cách chấm: chiếu bộ chuẩn lên ID câu của pipeline,
 strict F1 = bead trùng khít, row_acc = tỉ lệ câu Hán nhận đúng tập câu dịch. **Bộ chuẩn đã được dùng trong lúc phát triển**
@@ -131,39 +133,52 @@ giữ câu khớp với chuẩn (gần với lỗi nhận dạng thuần), Hán 
 vì sai một dấu thanh là sai cả âm tiết. Bản chuẩn được sửa từ chính văn bản của pipeline, nên lỗi người kiểm bỏ sót
 không bị tính: đây là **cận dưới** của tỉ lệ lỗi. CPO_17 và CPO_26 không qua OCR.
 
-**Tự kiểm tra** (bảng trong `TU_KIEM_TRA/`): 100 hàng rút ngẫu nhiên, phân tầng theo trang, mỗi tác phẩm; mỗi ô dịch gắn một
-nhãn; ô mà nguồn không có loại dịch đó là `KHONG_CO`, không tính. Số ô lỗi / số ô được kiểm:
+**Hiệu đính sau dóng tự động.** Ba thành viên rà toàn bộ các hàng CPO_18–20 và ghi chú lỗi. Mỗi ghi chú được đối
+chiếu với ô thực tế và ảnh trang rồi chuyển thành thao tác có lý do (2.146 thao tác: sửa OCR, chuyển vế sang hàng đúng,
+bỏ nhan đề hoặc chú thích lẫn vào ô, chia lại ranh giới câu). 165 sửa OCR bị loại vì làm sai âm đọc đúng. Sau đó nhóm sửa
+tay trực tiếp trong XLSX, và lần rà soát cuối chạy trên bản sửa tay mà không ghi đè chỗ nào nhóm đã sửa (118 thao tác).
+Nguyên tắc: không sửa nội dung bản dịch, chỉ đổi ranh giới hàng/ô. Chữ Hán chỉ sửa khi có ảnh trang làm căn cứ, không
+suy ra từ phiên âm. Chữ Hán khuyết thì đánh `[MASK]`; câu Hán mà sách không in thì thêm hàng `[MASK]`. Chỗ nguồn sai
+khác hoặc in thiếu thì không điền thêm mà ghi vào `notes.xlsx`.
+
+**Tự kiểm tra** (bảng trong `TU_KIEM_TRA/`, `scripts/self_check_final.py`). Mẫu gồm 100 hàng mỗi tác phẩm, rút trên file nộp
+cuối: chia file thành 100 đoạn bằng nhau, mỗi đoạn rút ngẫu nhiên 1 hàng. Từng ô dịch được đối chiếu với Hán và gắn một
+nhãn. Ô mà nguồn không có loại dịch đó là `KHONG_CO`, không tính vào tỉ lệ lỗi. Nhãn ghi tình trạng lúc kiểm.
 
 | Tác phẩm | Dịch âm | Dịch nghĩa | Dịch thơ |
 |---|---|---|---|
-| CPO_17 | 1/100 (1%) | – | – |
-| CPO_18 | 6/100 (6%) | 12/96 (12,5%) | 0/1 |
-| CPO_19 | 9/100 (9%) | 10/100 (10%) | 3/23 (13%) |
-| CPO_20 | 5/86 (5,8%) | 19/86 (22,1%) | 7/61 (11,5%) |
-| CPO_26 | – | 3/100 (3%) | – |
-| **Cả nhóm** | **21/386 (5,4%)** | **44/382 (11,5%)** | **10/85 (11,8%)** |
+| CPO_17 | 0/100 (0%) | – | – |
+| CPO_18 | 7/100 (7%) | 2/94 (2,1%) | 0/3 |
+| CPO_19 | 5/100 (5%) | 2/100 (2%) | 1/24 (4,2%) |
+| CPO_20 | 4/85 (4,7%) | 5/87 (5,7%) | 0/58 |
+| CPO_26 | – | 0/100 (0%) | – |
+| **Cả nhóm** | **16/385 (4,2%)** | **9/381 (2,4%)** | **1/85 (1,2%)** |
 
-Lỗi gặp nhiều nhất là OMISSION/ADDITION ở dịch nghĩa (ranh giới câu lệch, một vế dịch bị gán sang hàng kề). Dịch nghĩa CPO_20
-(22,1%) vượt mục tiêu 20% nhưng dưới ngưỡng nghiệm thu 30%.
+Lỗi gặp nhiều nhất ở cột âm là phiên âm có âm tiết mà Hán không có, hoặc ngược lại. Nhóm đối chiếu sách và xác nhận đây
+phần lớn là sai khác của nguồn, nên giữ nguyên và ghi `notes.xlsx`. Các lỗi ranh giới trong mẫu đã được sửa và rà lỗi
+tương tự ở hàng lân cận: câu nghĩa nằm lệch hàng (CPO_20), hai câu dịch thơ bị đảo (CPO_19), một câu nghĩa có trong OCR
+nhưng rơi khi tách lớp (CPO_18), và rác OCR trong ô.
 
 | Vấn đề | Hệ quả | Cách xử lý | Còn tồn |
 |---|---|---|---|
 | Qwen lặp vô hạn, bịa dòng (chữ in thấu mặt sau, trang gần trắng), chèn tiếng Anh | dòng rác cắt đôi bài, sai lớp | OCR lại 16 trang; sửa tay 38 dòng; luật loại câu tiếng Anh | chưa rà tay toàn bộ OCR |
 | Chữ Hán dày/chữ to: cắt sai dòng, tiêu đề vỡ thành 2 dòng | tiêu đề lọt vào thân bài | luật vùng tiêu đề theo chiều cao dòng (CPO_19, CPO_20) | 11 tiêu đề lọt |
 | Chú thích, khảo dị, tên người dịch lọt vào lớp; thiếu tiêu đề mục | câu sai lớp, câu Hán không có cặp | luật tiêu đề mờ, vùng chú thích, ghi đè theo bài; bỏ rác khi xuất | rò rỉ < 1% mỗi lớp |
-| Bản dịch đảo câu, dịch thiếu, sách in thiếu dòng | dóng lệch | gộp hai câu đảo thành bead 2-2; 1-0 giữ ô trống | cần người rà |
-| Trang chỉ có tiếng Việt; bài văn xuôi không có phiên âm (CPO_20, 229 hàng) | không có cặp | loại trang khỏi phạm vi | ô âm trống CPO_20 chưa đối chiếu ảnh |
+| Bản dịch đảo câu, dịch thiếu, sách in thiếu dòng | dóng lệch | gộp hai câu đảo thành bead 2-2; hiệu đính tay; chỗ sách thiếu ghi notes, không điền | |
+| Trang chỉ có tiếng Việt; bài chỉ in một loại dịch (CPO_18, CPO_20) | ô trống | loại trang khỏi phạm vi; xác định từng khối theo tiêu đề mục, ghi notes | |
 | Chữ giản thể lẫn vào kết quả OCR | tra từ điển âm sai | tra dạng phồn thể bằng OpenCC, không sửa văn bản | |
 
 ## 6. Kết luận và hướng phát triển
 
-**Đã hoàn thành:** pipeline tái lập được từ PDF tới file nộp (1.632 trang scan) và nhánh cho nguồn văn bản sẵn có; 9.841
-câu Hán; file 4 cột cho 5 tác phẩm với 8.079 hàng và 14.661 ô dịch có nội dung, đạt các kiểm tra định dạng (TSV đọc thô = XLSX); dịch nghĩa và
-dịch thơ vượt rõ baseline trên bộ dóng tay; tự kiểm tra 500 hàng cho tỉ lệ lỗi âm 5,4%, nghĩa 11,5%, thơ 11,8%.
+**Đã hoàn thành:** pipeline tái lập được từ PDF tới file nộp (1.632 trang scan) và nhánh cho nguồn văn bản sẵn có. File 4
+cột cho 5 tác phẩm có 8.071 hàng và 14.709 ô dịch có nội dung, đạt các kiểm tra định dạng (TSV = XLSX từng ô). Dịch nghĩa
+và dịch thơ vượt rõ baseline trên bộ dóng tay. Toàn bộ hàng được nhóm hiệu đính, mọi sửa đổi đều truy vết được. Tự kiểm
+tra 500 hàng trên file cuối cho tỉ lệ lỗi âm 4,2%, nghĩa 2,4%, thơ 1,2%. 108 chỗ sai khác của nguồn được ghi trong
+`notes.xlsx`.
 
-**Hạn chế:** OCR chưa được sửa tay toàn bộ (mới sửa các trang nặng nhất); rò rỉ lớp còn lại (chú thích, dòng âm trong
-nghĩa ở vài bài); ô âm trống ở CPO_20 chưa xác minh với ảnh; CPO_26 chưa có bộ dóng tay để chấm; dịch nghĩa CPO_20 có tỉ lệ lỗi tự kiểm
-22,1%, cần rà thêm ranh giới câu; CER chữ Hán CPO_20 10,9%; CPO_17 chỉ có dịch âm. Sau nhận xét của người kiểm (03/12), đã sửa tận gốc dòng đầu
+**Hạn chế:** lỗi OCR trong bản dịch được giữ nguyên theo quy tắc không sửa bản dịch. Một số chữ Hán OCR còn sai hoặc thiếu
+ở những chỗ chưa có ảnh trang để đối chiếu; các chỗ này đã ghi trong notes. CPO_26 chưa có bộ dóng tay để chấm. CER chữ
+Hán CPO_20 là 10,9%. CPO_17 chỉ có dịch âm. Sau nhận xét của người kiểm (03/12), đã sửa tận gốc dòng đầu
 bài (nhan đề, tiểu đề, lời chào, tên tác giả) cho hai phía nhất quán, tách chùm thơ có tiểu đề, loại bính âm Qwen bịa;
 quét toàn bộ còn 31 hàng nghi lệch đầu bài/nhan đề (trước 55), chi tiết trong `reports/review_ta_20261203.md`.
 

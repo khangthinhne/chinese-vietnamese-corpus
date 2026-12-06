@@ -9,12 +9,12 @@ Gói (<MA_DE_TAI> = CV06, người dùng chốt 2026-11-30):
         01_nguon/                     PDF gốc + nguon.md (tệp, số trang, SHA-256, phạm vi)
         02_ocr_tho/han/, viet/        TXT OCR thô từng trang NNNN.txt (03_ocr/ocr_raw_text/han, vie), trang trong phạm vi
         03_text_sach/                 05_cleaning/text: han.txt, viet_am.txt, viet_nghia.txt, viet_tho.txt, mapping.tsv
-        04_dong_hang/                 07_export: <W>_parallel.tsv/.xlsx, <W>_parallel_orphans.tsv; dich_am_lab/ (nếu có)
+        04_dong_hang/                 07_export: <W>_parallel.tsv/.xlsx; dich_am_lab/ (nếu có)
     CV06_CPO_17/, CV06_CPO_26/        (nguồn văn bản, không OCR) cùng bộ số thư mục:
         01_nguon/han/, 01_nguon/viet/ (+ nguon.md); 02_ocr_tho/README.md "nguồn văn bản, không OCR";
         03_text_sach/, 04_dong_hang/
     notes.xlsx                        docs/notes.tsv: chỗ bản dịch/bản Hán sai khác (Guideline: ghi notes, không sửa)
-    TU_KIEM_TRA/                      reports/self_check/*.xlsx; v2/ = reports/self_check_v2/*.xlsx (chấm theo hàng)
+    TU_KIEM_TRA/                      reports/self_check_final/<W>_TU_KIEM_TRA.xlsx (scripts/self_check_final.py)
 Mọi tên file trong gói là ASCII không dấu (ascii_name), zip ghi tên UTF-8; verify báo lỗi nếu còn tên ngoài ASCII.
 Nếu zip > --max-mb: đóng gói lại không kèm PDF (01_nguon/ chỉ còn nguon.md). Sau khi đóng gói: giải nén vào thư mục tạm,
 kiểm file dóng hàng (scripts/export_check.check_files), tìm chuỗi nhạy cảm (đường dẫn máy, token) trong file văn bản
@@ -191,7 +191,7 @@ def build_tree(root: Path, with_pdf: bool, rep: Path | None = None) -> list[str]
         shutil.copytree(data / "05_cleaning" / "text", clean)
         out = base / "04_dong_hang"
         out.mkdir(parents=True)
-        for suffix in (".tsv", ".xlsx", "_orphans.tsv"):
+        for suffix in (".tsv", ".xlsx"):     # _orphans.tsv là của pipeline, không khớp bản đã hiệu đính
             f = data / "07_export" / f"{w}_parallel{suffix}"
             if f.exists():
                 shutil.copy2(f, out / f.name)
@@ -209,13 +209,8 @@ def build_tree(root: Path, with_pdf: bool, rep: Path | None = None) -> list[str]
             notes.append(f"{w}: không có minh chứng tool Lab")
     tk = root / "TU_KIEM_TRA"
     tk.mkdir()
-    for f in sorted((REPO / "reports" / "self_check").glob("CPO_*_self_check.xlsx")):
+    for f in sorted((REPO / "reports" / "self_check_final").glob("CPO_*_TU_KIEM_TRA.xlsx")):   # tự kiểm tra trên file cuối
         shutil.copy2(f, tk / f.name)
-    v2 = sorted((REPO / "reports" / "self_check_v2").glob("CPO_*.xlsx"))
-    if v2:
-        (tk / "v2").mkdir()
-        for f in v2:
-            shutil.copy2(f, tk / "v2" / f.name)
     n_notes = write_notes(root / "notes.xlsx")
     notes.append(f"notes.xlsx: {n_notes} dòng")
     return notes
