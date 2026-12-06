@@ -3,8 +3,7 @@
     python scripts/export_final.py [--out dist/final_<ngày>] [--data-root data]
 
 Nguồn: data/<W>/07_export/<W>_parallel.{tsv,xlsx} (đã qua scripts/apply_review_edits.py --stage final; CPO_17 giữ nguyên,
-có thêm sheet REVIEW). CPO_26 chưa được xác nhận thuộc đề tài -> <OUT>/04_dong_hang/CPO_26_cho_xac_nhan/, không tính
-vào bộ nộp chính thức. notes.xlsx dựng từ docs/notes.tsv (scripts/package_submission.write_notes).
+có thêm sheet REVIEW). CPO_26 thuộc bộ nộp chính thức (nhóm xác nhận 2026-12-06). notes.xlsx dựng từ docs/notes.tsv (scripts/package_submission.write_notes).
 
 Kiểm tra: TSV = XLSX từng ô và cùng số dòng; không tab/xuống dòng trong ô; không ô gộp, không công thức, không hàng
 trống, không ô Hán trống, đúng 4 cột tiêu đề; mọi hàng nhóm sửa tay (07_export/manual/) còn nguyên trừ các hàng có thao
@@ -29,8 +28,8 @@ from package_submission import NOTES_TSV, write_notes  # noqa: E402
 from src.alignment.export import read_raw_tsv  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[1]
-OFFICIAL = ("CPO_17", "CPO_18", "CPO_19", "CPO_20")
-PENDING = ("CPO_26",)
+OFFICIAL = ("CPO_17", "CPO_18", "CPO_19", "CPO_20", "CPO_26")
+PENDING: tuple[str, ...] = ()
 
 
 def xlsx_extra_checks(xlsx: Path) -> list[str]:
@@ -107,7 +106,7 @@ def main(argv=None) -> int:
     print(f"notes.xlsx: {n_notes} dòng (docs/notes.tsv {n_tsv})")
     status |= n_notes != n_tsv
     total = sum(report[w]["rows"] for w in OFFICIAL)
-    print(f"Tổng hàng chính thức (CPO_17–20): {total}; kèm CPO_26: {total + report['CPO_26']['rows']}")
+    print(f"Tổng hàng chính thức ({', '.join(OFFICIAL)}): {total}")
     (out / "export_check.json").write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
     return int(status)
 
