@@ -5,7 +5,7 @@
 - **Ground truth là bản nhóm sửa tay.** Nhóm sửa trực tiếp trong XLSX của CPO_19 và CPO_20 ở commit `927cbaf` (41 hàng ở
   CPO_19, 6 hàng ở CPO_20). Bản này được chụp một lần thành `data/<W>/07_export/manual/<W>_parallel.tsv` và dùng làm gốc.
   CPO_18 cũng có bản chụp, nhưng ở CPO_18 bản này trùng với file nộp cũ.
-- **Mọi sửa của đợt này** nằm trong `reports/final_check/edits.tsv`: 76 thao tác (67 của đợt rà soát, 9 chép lại phần nhóm sửa tay ngày 2026-12-06, nguồn `nhom`), mỗi dòng ghi nhãn lỗi và lý do. Lệnh áp:
+- **Mọi sửa của đợt này** nằm trong `reports/final_check/edits.tsv`: 110 thao tác (67 của đợt rà soát, 43 chép lại phần nhóm sửa tay ngày 2026-12-06, nguồn `nhom`), mỗi dòng ghi nhãn lỗi và lý do. Lệnh áp:
 
   ```powershell
   python scripts/apply_review_edits.py --stage final --work-id CPO_18,CPO_19,CPO_20   # áp lên bản sửa tay
@@ -37,7 +37,7 @@
 | CPO_17 | 477 | 477 cặp Hán–âm (chưa có nghĩa, thơ) | 0 | 2 |
 | CPO_18 | 1072 | 1072 | 6 | 8 |
 | CPO_19 | 3031 (bản sửa tay 3027) | 3027 | 35 + 6 của nhóm | 49 |
-| CPO_20 | 1526 (bản sửa tay 1524) | 1524 | 26 + 3 của nhóm | 33 |
+| CPO_20 | 1533 (bản sửa tay 1524) | 1524 | 26 + 37 của nhóm | 33 |
 | CPO_26 | 1958 | 1958 cặp Hán–nghĩa | 0 | 1 |
 
 `export_final.py` cho cả 5 file:
@@ -46,7 +46,7 @@
 - không ô gộp, không công thức, không hàng trống, không ô Hán trống;
 - CPO_17 giữ sheet `REVIEW`, sheet `DONG_HANG` không đổi.
 
-Tổng số hàng chính thức (CPO_17–20 và CPO_26) là **8064**.
+Tổng số hàng chính thức (CPO_17–20 và CPO_26) là **8071**.
 
 ### CPO_17
 - Cặp Hán–âm: số chữ Hán khớp số âm tiết ở cả 477 hàng. Không có ô âm trống.
@@ -115,7 +115,10 @@ chạy lại `--stage final` vẫn ra đúng bản của nhóm (đã so từng �
 - CPO_19 hàng 1330–1331: tách 王者植有禮…順其自然。 / 本國自丁氏…; bổ sung âm «thuận kỳ tự nhiên.» theo ảnh.
 - CPO_19 hàng 2179: bổ sung âm «nguyện dã.» (OCR cắt, không phải lỗi nguồn).
 - CPO_20 hàng 252: nhóm xác nhận sách không in dịch nghĩa câu này – lỗi nguồn, giữ trống.
-- CPO_20 hàng 265–266: tách 保其固有。 / 勉其未能。 (các hàng CPO_20 từ 266 trở đi ở trên nay cộng 1).
+- CPO_20 hàng 266–268: tách 使斯心不越於矩绳。 / 而無憶乎衿影。 / 是吾盧為養真底安宅也。
+- CPO_20 hàng 270–280: tách khối 揚庸楣間 … 今遭值盛時 (5 hàng cũ) thành 11 hàng theo câu, sửa dấu câu Hán cho khớp.
+- CPO_20 hàng 252: sửa dấu câu Hán (，→。). Hàng 265 (保其固有。勉其未能。) nhóm để nguyên một hàng.
+- Các số hàng CPO_20 ở mục CPO_20 phía trên là số cũ: từ hàng 266 trở đi nay cộng 8.
 - Số hàng trong `docs/notes.tsv` đã cập nhật theo các lần tách này.
 
 ## Điểm chưa chắc, cần nhóm đối chiếu ảnh gốc
@@ -127,6 +130,6 @@ chạy lại `--stage final` vẫn ra đúng bản của nhóm (đã so từng �
 3. ~~CPO_19 hàng 1330 và 2178~~: nhóm đã đối chiếu và sửa (xem mục trên).
 4. **CPO_19 hàng 1263.** Thiếu «Kỳ tụng từ viết:». Sách có in, nhưng OCR bỏ sót; theo quy tắc không điền thêm.
 5. ~~CPO_20 hàng 252~~: nhóm xác nhận lỗi nguồn.
-6. **CPO_20 hàng 544** (trước khi tách 265 là 543). Ô âm trống, dù sách có phiên âm hai câu đầu bài. Đây không phải lỗi nguồn; chưa điền.
+6. **CPO_20 hàng 551** (số cũ 543). Ô âm trống, dù sách có phiên âm hai câu đầu bài. Đây không phải lỗi nguồn; chưa điền.
 7. **Lỗi OCR trong bản dịch** (ví dụ CPO_18 hàng 690 «dịcử», CPO_20 hàng 504 «I am hà thủy») được giữ nguyên theo quy
    tắc không sửa bản dịch.

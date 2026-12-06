@@ -27,18 +27,17 @@
 
 ## Rà soát cuối và xuất file nộp, 2026-12-06 (nhánh `fix/review-ta`, báo cáo `reports/final_check/README.md`)
 - **Ground truth là bản nhóm sửa tay XLSX CPO_19/20 (commit `927cbaf`),** đã chụp thành `07_export/manual/<W>_parallel.tsv`.
-  Sửa thêm bằng `reports/final_check/edits.tsv` (76 thao tác, 9 trong đó nguồn `nhom` = phần nhóm sửa tay trong XLSX
+  Sửa thêm bằng `reports/final_check/edits.tsv` (110 thao tác, 43 trong đó nguồn `nhom` = phần nhóm sửa tay trong XLSX
   ngày 2026-12-06, đã chép thành thao tác), áp bằng
   `python scripts/apply_review_edits.py --stage final --work-id CPO_18,CPO_19,CPO_20`. Tầng `review` (mặc định) từ chối
   ghi khi đã có `manual/`, vì sẽ xoá mất phần nhóm sửa tay. Nhóm sửa tay tiếp trong XLSX thì chép thành thao tác `nhom`
   (số dòng theo `manual/`) rồi so từng ô với file của nhóm, như đã làm ngày 2026-12-06.
 - **Xuất:** `python scripts/export_final.py` tạo `dist/final_<ngày>/04_dong_hang/` (CPO_17–20 và CPO_26: nhóm xác nhận
-  2026-12-06 là nộp CPO_26) và `notes.xlsx`, rồi kiểm tra. Số hàng: CPO_17 477, CPO_18 1072, CPO_19 3031, CPO_20 1526,
-  CPO_26 1958; tổng 8064. Bản mới nhất: `dist/final_20261206_v2/`.
+  2026-12-06 là nộp CPO_26) và `notes.xlsx`, rồi kiểm tra. Số hàng: CPO_17 477, CPO_18 1072, CPO_19 3031, CPO_20 1533,
+  CPO_26 1958; tổng 8071. Bản mới nhất: `dist/final_20261206_v2/`.
 - **`docs/notes.tsv` đổi sang 5 cột theo đề** (Tên tác phẩm | Câu Hán | Câu Việt | Lỗi | Chỉnh sửa). Cột Lỗi mở đầu bằng
   nhãn OMISSION/ADDITION/MISSING; số hàng theo file nộp. Hiện có 93 dòng.
 - **Chờ nhóm quyết:**
-  - CPO_20: nhóm báo đã sửa thêm vài chỗ trong WPS nhưng file chưa được lưu; cần lưu rồi đồng bộ lại;
   - CPO_19 hàng 1586: bản sửa tay xoá đoạn Hán 自乂安發行，前往昇龍拜迎, trong khi ảnh trang 488 vẫn in đoạn này.
 
 ## Áp kết quả review toàn bộ, 2026-12-05 (nhánh `fix/review-ta`, báo cáo `reports/review_full/apply_20261205.md`)
