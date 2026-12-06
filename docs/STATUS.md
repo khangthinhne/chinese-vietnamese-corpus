@@ -27,7 +27,7 @@
 
 ## Rà soát cuối và xuất file nộp, 2026-12-06 (nhánh `fix/review-ta`, báo cáo `reports/final_check/README.md`)
 - **Ground truth là bản nhóm sửa tay XLSX CPO_19/20 (commit `927cbaf`),** đã chụp thành `07_export/manual/<W>_parallel.tsv`.
-  Sửa thêm bằng `reports/final_check/edits.tsv` (124 thao tác: 44 nguồn `nhom`, 13 nguồn `selfcheck` = phần nhóm sửa tay trong XLSX
+  Sửa thêm bằng `reports/final_check/edits.tsv` (118 thao tác: 44 nguồn `nhom`, 7 nguồn `selfcheck` = phần nhóm sửa tay trong XLSX
   ngày 2026-12-06, đã chép thành thao tác), áp bằng
   `python scripts/apply_review_edits.py --stage final --work-id CPO_18,CPO_19,CPO_20`. Tầng `review` (mặc định) từ chối
   ghi khi đã có `manual/`, vì sẽ xoá mất phần nhóm sửa tay. Nhóm sửa tay tiếp trong XLSX thì chép thành thao tác `nhom`
@@ -36,9 +36,11 @@
   2026-12-06 là nộp CPO_26) và `notes.xlsx`, rồi kiểm tra. Số hàng: CPO_17 477, CPO_18 1072, CPO_19 3031, CPO_20 1533,
   CPO_26 1958; tổng 8071. Bản mới nhất: `dist/final_20261206_v3/`, có `TU_KIEM_TRA/`. `export_final.py` dừng nếu thư mục đích có file đang mở trong Excel/WPS.
 - **`docs/notes.tsv` đổi sang 5 cột theo đề** (Tên tác phẩm | Câu Hán | Câu Việt | Lỗi | Chỉnh sửa). Cột Lỗi mở đầu bằng
-  nhãn OMISSION/ADDITION/MISSING; số hàng theo file nộp. Hiện có 101 dòng.
+  nhãn OMISSION/ADDITION/MISSING; số hàng theo file nộp. Hiện có 108 dòng.
 - **Chờ nhóm quyết:**
-  - Xem ảnh để biết đúng chữ Hán OCR bỏ sót: CPO_18 hàng 233; CPO_19 hàng 1722; CPO_20 hàng 329, 435, 1152.
+  - Xem ảnh: âm có chữ mà Hán không có, ở CPO_18 hàng 822, 906; CPO_19 hàng 1722, 1871, 2314; CPO_20 hàng 329, 435,
+    963, 1152. **Không thêm chữ vào Hán khi chỉ có căn cứ là âm**: nhóm xác nhận CPO_18 hàng 233 và 319 là Hán gốc
+    không có chữ đó.
 - **Tự kiểm tra** (`scripts/self_check_final.py`, `reports/self_check_final/`): 100 hàng mỗi tác phẩm rải đều. Tỉ lệ lỗi
   từng cột từ 0% đến 7%; đã sửa các lỗi trong mẫu (thao tác nguồn `selfcheck`).
 

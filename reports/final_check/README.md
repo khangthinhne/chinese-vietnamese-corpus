@@ -5,7 +5,7 @@
 - **Ground truth là bản nhóm sửa tay.** Nhóm sửa trực tiếp trong XLSX của CPO_19 và CPO_20 ở commit `927cbaf` (41 hàng ở
   CPO_19, 6 hàng ở CPO_20). Bản này được chụp một lần thành `data/<W>/07_export/manual/<W>_parallel.tsv` và dùng làm gốc.
   CPO_18 cũng có bản chụp, nhưng ở CPO_18 bản này trùng với file nộp cũ.
-- **Mọi sửa của đợt này** nằm trong `reports/final_check/edits.tsv`: 124 thao tác (67 của đợt rà soát; 44 nguồn `nhom`: phần nhóm sửa tay ngày 2026-12-06 và khôi phục CPO_19 hàng 1587; 13 nguồn `selfcheck`: lỗi phát hiện khi tự kiểm tra), mỗi dòng ghi nhãn lỗi và lý do. Lệnh áp:
+- **Mọi sửa của đợt này** nằm trong `reports/final_check/edits.tsv`: 118 thao tác (67 của đợt rà soát; 44 nguồn `nhom`: phần nhóm sửa tay ngày 2026-12-06 và khôi phục CPO_19 hàng 1587; 7 nguồn `selfcheck`: lỗi phát hiện khi tự kiểm tra), mỗi dòng ghi nhãn lỗi và lý do. Lệnh áp:
 
   ```powershell
   python scripts/apply_review_edits.py --stage final --work-id CPO_18,CPO_19,CPO_20   # áp lên bản sửa tay
@@ -141,7 +141,8 @@ TU_KIEM_TRA và TONG_HOP.
 - Mẫu gồm 100 hàng: chia file nộp thành 100 đoạn bằng nhau, mỗi đoạn rút ngẫu nhiên 1 hàng (seed 20261206).
 - Từng cặp Hán–âm, Hán–nghĩa, Hán–thơ được đối chiếu tay. Hán–âm được kiểm thêm bằng cách so số chữ Hán với số âm tiết.
 - Nhãn nằm ở `labels.tsv` và ghi tình trạng **lúc kiểm**. Các lỗi đã sửa được ghi «đã sửa» và có thao tác nguồn
-  `selfcheck` trong `edits.tsv`. Lỗi thuộc bản dịch thì không sửa mà ghi vào `docs/notes.tsv` (thêm 8 dòng).
+  `selfcheck` trong `edits.tsv`. Lỗi thuộc bản dịch, hoặc âm có chữ mà Hán không có, thì không sửa mà ghi vào
+  `docs/notes.tsv` (thêm 15 dòng).
 
 | Tác phẩm | Âm: lỗi/hợp lệ | Nghĩa: lỗi/hợp lệ | Thơ: lỗi/hợp lệ |
 |---|---|---|---|
@@ -152,10 +153,11 @@ TU_KIEM_TRA và TONG_HOP.
 | CPO_26 | – | 0/100 (0%) | – |
 
 Đã sửa:
-- chữ Hán OCR bỏ sót hoặc sai, theo âm và nghĩa: CPO_18 hàng 319, 822, 906; CPO_19 hàng 1871, 2314; CPO_20 hàng 963;
 - CPO_18 hàng 920: chép lại câu nghĩa từ OCR trang 503;
 - CPO_19 hàng 891–892: hai câu dịch thơ bị đảo;
 - CPO_20 hàng 970–972 và 1037–1039: sửa ranh giới;
 - CPO_20 hàng 943: xoá rác OCR.
 
-Còn cần xem ảnh để biết đúng chữ Hán: CPO_18 hàng 233; CPO_19 hàng 1722; CPO_20 hàng 329, 435, 1152.
+Không thêm chữ vào Hán khi chỉ có căn cứ là âm. Lần đầu tôi đã thêm 曲, 耳, 矣, 葵心, 天聽, 一 theo âm, nhưng nhóm xác
+nhận ở CPO_18 hàng 233 và 319 rằng Hán gốc không có chữ đó, nên đã bỏ cả 6 chỗ và ghi vào notes. Còn cần xem ảnh:
+CPO_18 hàng 822, 906; CPO_19 hàng 1722, 1871, 2314; CPO_20 hàng 329, 435, 963, 1152.
