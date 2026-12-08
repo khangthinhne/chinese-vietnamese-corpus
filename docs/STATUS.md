@@ -44,7 +44,7 @@
   `07_export/handcheck/<W>_parallel.tsv` (file nộp sau tầng final), dòng = cột «Hàng (file nộp)». Khi đã có `handcheck/`,
   tầng final từ chối ghi. Không áp 眞→真, 鉢→缽 (ảnh in dị thể). Hàng 233/319 CPO_18: ảnh tr.308/313 cho thấy chữ
   儔/曲 in lệch sang lề trang bên (lỗi OCR, không phải lỗi nguồn) → đã thêm. **Vẫn không thêm chữ Hán khi chỉ có căn cứ
-  là âm.** Còn xem ảnh: CPO_20 hàng 963, 1152.
+  là âm.** Rà soát cuối (2026-12-09, thêm 433 thao tác cuối `edits.tsv`, tổng 857): chữ giản thể còn sót → phồn thể theo dạng chữ từng tác phẩm (爲 CPO_18/19, 為 CPO_20; không đổi dị thể nét in 内 黄 户 别 吕...); chữ chỉ được đổi khi âm khớp (từ điển Lab) hoặc đã xem ảnh dòng; 58 chữ lệch âm là OCR đọc sai chữ khác → sửa theo ảnh; 11 chữ ảnh mờ giữ nguyên (CPO_19 2665 轨; CPO_20 143 橱, 210 阴, 219 胫, 275 岗, 419 恺, 607 壶, 789 箫箫, 1310 鹈, 1441 难). Thêm: 3 ô Việt mất dấu (CPO_19 258 thơ, 2162 âm; CPO_20 1053 âm), số chú thích/ngoặc thừa; CPO_20 963, 1152, 1153 đã sửa Hán theo ảnh. Còn ngỏ: CPO_19 626 sách in 枢, file ghi 柩 (chưa đổi).
 - **Tự kiểm tra** (`scripts/self_check_final.py`, `reports/self_check_final/`): 100 hàng mỗi tác phẩm rải đều. Tỉ lệ lỗi
   từng cột từ 0% đến 7%; đã sửa các lỗi trong mẫu (thao tác nguồn `selfcheck`).
 
