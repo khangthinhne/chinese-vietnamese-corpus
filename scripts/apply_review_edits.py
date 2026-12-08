@@ -29,6 +29,10 @@ Hai tầng (--stage):
     final              gốc 07_export/manual/<W>_parallel.tsv = bản nhóm sửa tay trong XLSX (commit 927cbaf, chụp một lần
                        từ XLSX), edits reports/final_check/edits.tsv, nhật ký final_edits_log.tsv. Dòng tính theo hàng
                        Excel của bản sửa tay. Khi đã có manual/, tầng review từ chối ghi (sẽ xoá mất sửa tay) trừ khi --force.
+    handcheck          gốc 07_export/handcheck/<W>_parallel.tsv = file nộp sau tầng final (chụp một lần), edits
+                       reports/review_final/edits.tsv (3 thành viên kiểm tay toàn bộ, scripts/review_split_final.py),
+                       nhật ký handcheck_edits_log.tsv. Dòng = cột "Hàng (file nộp)" của sheet kiểm. Khi đã có
+                       handcheck/, tầng final từ chối ghi trừ khi --force.
 """
 
 from __future__ import annotations
@@ -51,7 +55,9 @@ WORKS = ("CPO_18", "CPO_19", "CPO_20", "CPO_26")
 STAGES = {
     "review": ("pipeline", REPO / "reports" / "review_full" / "edits.tsv", "review_edits_log.tsv"),
     "final": ("manual", REPO / "reports" / "final_check" / "edits.tsv", "final_edits_log.tsv"),
+    "handcheck": ("handcheck", REPO / "reports" / "review_final" / "edits.tsv", "handcheck_edits_log.tsv"),
 }
+LATER = {"review": "manual", "final": "handcheck"}   # tầng sau đã có gốc -> tầng trước không được ghi đè
 COLS = {"han": 0, "am": 1, "nghia": 2, "tho": 3}
 HEADER = ["Hán", "Dịch âm", "Dịch nghĩa", "Dịch thơ"]
 TOK = re.compile(r"[^\W_]+")
@@ -336,13 +342,14 @@ def main(argv=None) -> int:
     for w in [x.strip() for x in args.work_id.split(",") if x.strip()]:
         exp = Path(args.data_root) / w / "07_export"
         base = exp / base_dir / f"{w}_parallel.tsv"
-        if args.stage == "review" and (exp / "manual").exists() and not args.check and not args.force:
-            print(f"{w}: đã có {exp / 'manual'} (bản nhóm sửa tay); tầng review sẽ ghi đè mất, dùng --stage final")
+        later = exp / LATER.get(args.stage, "")
+        if args.stage in LATER and later.exists() and not args.check and not args.force:
+            print(f"{w}: đã có {later} (gốc của tầng sau); tầng {args.stage} sẽ ghi đè mất, dùng tầng sau")
             status = 1
             continue
         if not base.exists():                        # lần đầu: giữ bản gốc của tầng
             base.parent.mkdir(parents=True, exist_ok=True)
-            if args.stage == "review":
+            if args.stage in ("review", "handcheck"):
                 shutil.copy2(exp / f"{w}_parallel.tsv", base)
             else:                                    # bản sửa tay nằm trong XLSX
                 write_raw_tsv(base, HEADER, read_xlsx(exp / f"{w}_parallel.xlsx"))

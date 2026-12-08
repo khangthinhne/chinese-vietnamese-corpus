@@ -34,13 +34,17 @@
   (số dòng theo `manual/`) rồi so từng ô với file của nhóm, như đã làm ngày 2026-12-06.
 - **Xuất:** `python scripts/export_final.py` tạo `dist/final_<ngày>/04_dong_hang/` (CPO_17–20 và CPO_26: nhóm xác nhận
   2026-12-06 là nộp CPO_26) và `notes.xlsx`, rồi kiểm tra. Số hàng: CPO_17 477, CPO_18 1072, CPO_19 3031, CPO_20 1533,
-  CPO_26 1958; tổng 8071. Bản mới nhất: `dist/final_20261206_v3/`, có `TU_KIEM_TRA/`. `export_final.py` dừng nếu thư mục đích có file đang mở trong Excel/WPS.
+  CPO_26 1958; tổng 8071. Bản mới nhất: `dist/final_20261209/`, có `TU_KIEM_TRA/`. `export_final.py` dừng nếu thư mục đích có file đang mở trong Excel/WPS.
 - **`docs/notes.tsv` đổi sang 5 cột theo đề** (Tên tác phẩm | Câu Hán | Câu Việt | Lỗi | Chỉnh sửa). Cột Lỗi mở đầu bằng
-  nhãn OMISSION/ADDITION/MISSING; số hàng theo file nộp. Hiện có 108 dòng.
-- **Chờ nhóm quyết:**
-  - Xem ảnh: âm có chữ mà Hán không có, ở CPO_18 hàng 822, 906; CPO_19 hàng 1722, 1871, 2314; CPO_20 hàng 329, 435,
-    963, 1152. **Không thêm chữ vào Hán khi chỉ có căn cứ là âm**: nhóm xác nhận CPO_18 hàng 233 và 319 là Hán gốc
-    không có chữ đó.
+  nhãn OMISSION/ADDITION/MISSING; số hàng theo file nộp. Hiện có 133 dòng.
+- **Kiểm tay toàn bộ file nộp (2026-12-07/09):** `scripts/review_split_final.py` chia CPO_18–20 thành
+  `reports/review_final/{1_Dat,2_Quan,3_Nhi}.xlsx`; 3 thành viên chấm (commit trên `main`, 389 hàng SAI / 5636). Đề xuất
+  chuyển thành `reports/review_final/edits.tsv` (424 thao tác), áp bằng tầng mới
+  `python scripts/apply_review_edits.py --stage handcheck --work-id CPO_18,CPO_19,CPO_20`: gốc
+  `07_export/handcheck/<W>_parallel.tsv` (file nộp sau tầng final), dòng = cột «Hàng (file nộp)». Khi đã có `handcheck/`,
+  tầng final từ chối ghi. Không áp 眞→真, 鉢→缽 (ảnh in dị thể). Hàng 233/319 CPO_18: ảnh tr.308/313 cho thấy chữ
+  儔/曲 in lệch sang lề trang bên (lỗi OCR, không phải lỗi nguồn) → đã thêm. **Vẫn không thêm chữ Hán khi chỉ có căn cứ
+  là âm.** Còn xem ảnh: CPO_20 hàng 963, 1152.
 - **Tự kiểm tra** (`scripts/self_check_final.py`, `reports/self_check_final/`): 100 hàng mỗi tác phẩm rải đều. Tỉ lệ lỗi
   từng cột từ 0% đến 7%; đã sửa các lỗi trong mẫu (thao tác nguồn `selfcheck`).
 

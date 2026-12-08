@@ -45,9 +45,11 @@ def xlsx_extra_checks(xlsx: Path) -> list[str]:
 
 
 def manual_kept(exp: Path, w: str, final_rows: list[list[str]]) -> dict:
-    """Hàng của bản nhóm sửa tay không bị tầng final đụng tới phải còn nguyên văn trong file nộp."""
-    base = exp / "manual" / f"{w}_parallel.tsv"
-    log = exp / "final_edits_log.tsv"
+    """Hàng của gốc tầng cuối cùng (handcheck/ nếu có, không thì manual/ = bản nhóm sửa tay) không bị thao tác của tầng
+    đó đụng tới phải còn nguyên văn trong file nộp. Gốc handcheck/ là file nộp sau tầng final (đã qua kiểm này)."""
+    stage = "handcheck" if (exp / "handcheck" / f"{w}_parallel.tsv").exists() else "manual"
+    base = exp / stage / f"{w}_parallel.tsv"
+    log = exp / ("handcheck_edits_log.tsv" if stage == "handcheck" else "final_edits_log.tsv")
     if not base.exists():
         return {"checked": False}
     manual = read_raw_tsv(base)[1:]
@@ -64,7 +66,7 @@ def manual_kept(exp: Path, w: str, final_rows: list[list[str]]) -> dict:
                         pass
     have = {tuple(r) for r in final_rows}
     lost = [k + 2 for k, r in enumerate(manual) if (k + 2) not in touched and tuple((r + [""] * 4)[:4]) not in have]
-    return {"checked": True, "manual_rows": len(manual), "touched_rows": len(touched), "lost_rows": lost}
+    return {"checked": True, "base": stage, "manual_rows": len(manual), "touched_rows": len(touched), "lost_rows": lost}
 
 
 def _writable(p: Path) -> bool:
