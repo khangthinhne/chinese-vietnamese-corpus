@@ -34,9 +34,9 @@
   (số dòng theo `manual/`) rồi so từng ô với file của nhóm, như đã làm ngày 2026-12-06.
 - **Xuất:** `python scripts/export_final.py` tạo `dist/final_<ngày>/04_dong_hang/` (CPO_17–20 và CPO_26: nhóm xác nhận
   2026-12-06 là nộp CPO_26) và `notes.xlsx`, rồi kiểm tra. Số hàng: CPO_17 477, CPO_18 1072, CPO_19 3031, CPO_20 1533,
-  CPO_26 1958; tổng 8071. Bản mới nhất: `dist/final_20261209/`, có `TU_KIEM_TRA/`. `export_final.py` dừng nếu thư mục đích có file đang mở trong Excel/WPS.
+  CPO_26 1958; tổng 8071. Bản mới nhất: `dist/final_20261212/`, có `TU_KIEM_TRA/`. `export_final.py` dừng nếu thư mục đích có file đang mở trong Excel/WPS.
 - **`docs/notes.tsv` đổi sang 5 cột theo đề** (Tên tác phẩm | Câu Hán | Câu Việt | Lỗi | Chỉnh sửa). Cột Lỗi mở đầu bằng
-  nhãn OMISSION/ADDITION/MISSING; số hàng theo file nộp. Hiện có 133 dòng.
+  nhãn OMISSION/ADDITION/MISSING; số hàng theo file nộp. Hiện có 143 dòng (10 dòng cuối: đối chiếu nguồn 2026-12-12).
 - **Kiểm tay toàn bộ file nộp (2026-12-07/09):** `scripts/review_split_final.py` chia CPO_18–20 thành
   `reports/review_final/{1_Dat,2_Quan,3_Nhi}.xlsx`; 3 thành viên chấm (commit trên `main`, 389 hàng SAI / 5636). Đề xuất
   chuyển thành `reports/review_final/edits.tsv` (424 thao tác), áp bằng tầng mới
@@ -44,7 +44,7 @@
   `07_export/handcheck/<W>_parallel.tsv` (file nộp sau tầng final), dòng = cột «Hàng (file nộp)». Khi đã có `handcheck/`,
   tầng final từ chối ghi. Không áp 眞→真, 鉢→缽 (ảnh in dị thể). Hàng 233/319 CPO_18: ảnh tr.308/313 cho thấy chữ
   儔/曲 in lệch sang lề trang bên (lỗi OCR, không phải lỗi nguồn) → đã thêm. **Vẫn không thêm chữ Hán khi chỉ có căn cứ
-  là âm.** Rà soát cuối (2026-12-09, thêm 433 thao tác cuối `edits.tsv`, tổng 857): chữ giản thể còn sót → phồn thể theo dạng chữ từng tác phẩm (爲 CPO_18/19, 為 CPO_20; không đổi dị thể nét in 内 黄 户 别 吕...); chữ chỉ được đổi khi âm khớp (từ điển Lab) hoặc đã xem ảnh dòng; 58 chữ lệch âm là OCR đọc sai chữ khác → sửa theo ảnh; 11 chữ ảnh mờ giữ nguyên (CPO_19 2665 轨; CPO_20 143 橱, 210 阴, 219 胫, 275 岗, 419 恺, 607 壶, 789 箫箫, 1310 鹈, 1441 难). Thêm: 3 ô Việt mất dấu (CPO_19 258 thơ, 2162 âm; CPO_20 1053 âm), số chú thích/ngoặc thừa; CPO_20 963, 1152, 1153 đã sửa Hán theo ảnh. Còn ngỏ: CPO_19 626 sách in 枢, file ghi 柩 (chưa đổi).
+  là âm.** Rà soát cuối (2026-12-09, thêm 433 thao tác cuối `edits.tsv`, tổng 857): chữ giản thể còn sót → phồn thể theo dạng chữ từng tác phẩm (爲 CPO_18/19, 為 CPO_20; không đổi dị thể nét in 内 黄 户 别 吕...); chữ chỉ được đổi khi âm khớp (từ điển Lab) hoặc đã xem ảnh dòng; 58 chữ lệch âm là OCR đọc sai chữ khác → sửa theo ảnh; 11 chữ ảnh mờ giữ nguyên (CPO_19 2665 轨; CPO_20 143 橱, 210 阴, 219 胫, 275 岗, 419 恺, 607 壶, 789 箫箫, 1310 鹈, 1441 难). Thêm: 3 ô Việt mất dấu (CPO_19 258 thơ, 2162 âm; CPO_20 1053 âm), số chú thích/ngoặc thừa; CPO_20 963, 1152, 1153 đã sửa Hán theo ảnh. Còn ngỏ: CPO_19 626 sách in 枢, file ghi 柩 (chưa đổi). Đối chiếu nguồn 2026-12-12 (9 thao tác cuối `edits.tsv`): CPO_20 939–941, 854–855, 1231–1232, 1029–1030 chuyển câu nghĩa về đúng hàng; 940 Hán ——→一 (ảnh tr.319 PDF); 1361 âm bỏ câu OCR sinh thêm «Cô ố vi tân tâm» (ảnh tr.752 PDF); CPO_19 279 xoá câu nghĩa lặp, 678 xoá nguyên chú lọt vào nghĩa. Không sửa: CPO_20 1046 (nguồn không có âm), CPO_19 1971 (sách in 哉), CPO_17 điệp khúc.
 - **Tự kiểm tra** (`scripts/self_check_final.py`, `reports/self_check_final/`): 100 hàng mỗi tác phẩm rải đều. Tỉ lệ lỗi
   từng cột từ 0% đến 7%; đã sửa các lỗi trong mẫu (thao tác nguồn `selfcheck`).
 
